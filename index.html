@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ETDMS desktop</title>
-<meta name="claude:search" content="Xem trước hai bản phần mềm (một máy dùng SQLite; máy chủ PostgreSQL qua LAN với bản dự phòng mã hóa). Chương trình có tài khoản và phân quyền theo vai trò, quản lý cấu hình lắp ghép thành phần (động cơ lắp vào cụm, cụm lắp vào hệ) có lịch sử theo ngày, quét log theo số động cơ, quản lý dữ liệu thử nghiệm kỹ thuật: nhập file log CSV, TXT, DAT, XLSX, tự kiểm tra lỗi, chuẩn hóa tên thông số và đơn vị, rồi tra cứu, vẽ biểu đồ, thống kê Min Max Average Std và so sánh giữa các lần thử. Giao diện trắng đen với điểm nhấn đỏ, dạng cửa sổ ứng dụng desktop với thanh tiêu đề, thanh bên điều hướng và thanh trạng thái.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Ứng dụng phong cách Windows 10 có màn hình đăng nhập chọn tài khoản. Xem trước hai bản phần mềm (một máy dùng SQLite; máy chủ PostgreSQL qua LAN với bản dự phòng mã hóa). Chương trình có tài khoản và phân quyền theo vai trò, quản lý cấu hình lắp ghép thành phần (động cơ lắp vào cụm, cụm lắp vào hệ) có lịch sử theo ngày, quét log theo số động cơ, quản lý dữ liệu thử nghiệm kỹ thuật: nhập file log CSV, TXT, DAT, XLSX, tự kiểm tra lỗi, chuẩn hóa tên thông số và đơn vị, rồi tra cứu, vẽ biểu đồ, thống kê Min Max Average Std và so sánh giữa các lần thử. Giao diện trắng đen với điểm nhấn đỏ, dạng cửa sổ ứng dụng desktop với thanh tiêu đề, thanh bên điều hướng và thanh trạng thái.">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#333);--soft:light-dark(#f3f3f3,#1a1a1a);--red:#e4002b;--amber:light-dark(#b06a00,#f0a73a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -94,12 +92,106 @@ button.sm{min-height:36px;padding:4px 10px;font-size:14px;margin-left:6px}
 pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size:13px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}.bars div{grid-template-columns:5em minmax(0,1fr) 6.5em}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ===== Phong cách ứng dụng Windows 10 ===== */
+:root{--bg:light-dark(#fff,#1f1f1f);--ink:light-dark(#000,#fff);--grey:light-dark(#5d5d5d,#a6a6a6);--line:light-dark(#e5e5e5,#3a3a3a);--soft:light-dark(#f2f2f2,#2b2b2b);--red:light-dark(#0078d7,#4cc2ff);--err:light-dark(#c50f1f,#ff6b6b);--amber:light-dark(#9d5d00,#fce100);--hov:light-dark(#e6e6e6,#3a3a3a)}
+body,input,select,textarea,button{font-family:"Segoe UI","Segoe UI Variable",system-ui,-apple-system,sans-serif}
+body{font-size:15px;background:var(--bg)}
+h2{font-size:28px;font-weight:300;font-stretch:normal;margin-bottom:14px}
+h3{font-size:18px;font-weight:600;margin:22px 0 8px}
+.big{font-weight:300;font-stretch:normal}
+.kpis{border-top:1px solid var(--line)}
+.titlebar{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);padding:0 0 0 12px;height:40px}
+:root[data-ed="2"] .titlebar{background:var(--bg)}
+.titlebar b{font-weight:400;font-stretch:normal;font-size:13px}.tsub{color:var(--grey);font-size:13px}
+.dots{display:none}
+.appico{width:18px;height:18px;flex:none}
+.winctl{display:flex;margin-left:8px;align-self:stretch}.winctl span{width:46px;display:grid;place-items:center;font-size:14px;color:var(--ink);user-select:none}.winctl span:hover{background:var(--hov)}.winctl span:last-child:hover{background:#e81123;color:#fff}
+.tview{font-size:13px;color:var(--grey)}
+.edsel{background:var(--soft);color:var(--ink);border:1px solid var(--line);font:400 13px "Segoe UI",system-ui,sans-serif}
+.usr{gap:4px}.ubtn{display:flex;align-items:center;gap:8px;background:transparent;color:var(--ink);border:0;min-height:32px;padding:2px 10px;font-weight:400;font-size:13px}
+.ubtn:hover{background:var(--hov)}.ubtn i{width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-style:normal;font-size:11px;font-weight:600}
+.side{background:var(--soft);border-right:0;padding-top:6px}
+nav a{border-left:0;font-weight:400;min-height:40px;padding:8px 16px;position:relative;gap:14px}
+nav a:hover{background:var(--hov)}
+nav a.on{background:transparent;font-weight:600}
+nav a.on::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:4px;background:var(--red)}
+nav svg{stroke-width:1.4}
+.main{padding:20px 32px 40px}
+label{color:var(--ink);font-size:14px}
+input,select,textarea{border:2px solid light-dark(#999,#777);min-height:36px;padding:4px 8px;font-size:15px}
+input:hover,select:hover{border-color:light-dark(#666,#aaa)}
+input:focus,select:focus,textarea:focus{outline:0;border-color:var(--red)}
+button{background:var(--red);border:2px solid var(--red);color:#fff;font-weight:400;font-size:15px;min-height:36px;padding:4px 20px}
+button:hover{filter:brightness(1.08)}
+button:active{filter:brightness(.92)}
+button.alt{background:light-dark(#ccc,#454545);border-color:transparent;color:var(--ink)}
+button.alt:hover{border-color:light-dark(#7a7a7a,#999);filter:none}
+button.red{background:var(--err);border-color:var(--err)}
+button:focus-visible,nav a:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+th{border-bottom:1px solid var(--line);font-weight:600;color:var(--grey);font-size:13px}
+td{border-bottom:1px solid var(--line)}
+tbody tr:hover{background:var(--soft)}
+.drop{border:2px dashed light-dark(#999,#777)}
+.q2,.perm{color:var(--err)}.ERROR{background:var(--err)}.status .hot b{color:var(--err)}
+.status{background:var(--red);color:#fff;border-top:0;height:26px;font-size:12px}
+.status b,.status .dbl,.status .hot b{color:#fff}.status .dbl{border-right-color:rgba(255,255,255,.35)}
+.anode{border:2px solid var(--line);background:var(--bg)}.anode:hover{border-color:light-dark(#999,#777)}
+.anode b{font-weight:600;font-stretch:normal}.anode.root{box-shadow:none;border-color:var(--ink)}
+.anode.sel{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.apanel{border-top:1px solid var(--line)}
+.bars i{background:light-dark(#7a7a7a,#8a8a8a)}
+details summary{cursor:pointer;padding:6px 0}
+/* ===== Màn hình đăng nhập ===== */
+#login{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;
+background:radial-gradient(120% 90% at 70% 20%,#2b6cb0 0%,#103a6b 45%,#06182e 100%);overflow:hidden;transition:opacity .35s}
+#login::before{content:"";position:absolute;left:-10%;right:-10%;bottom:-30%;height:70%;background:radial-gradient(60% 60% at 50% 100%,rgba(76,194,255,.35),transparent 70%)}
+#login.off{opacity:0;pointer-events:none}
+.lgbox{position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;transform:translateY(0);transition:transform .35s}
+.lgav{width:min(180px,40vw);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;font-size:56px;font-weight:300;
+border:2px solid rgba(255,255,255,.35);transition:transform .35s}
+.lgname{font-size:34px;font-weight:300;margin:0}
+.lgrole{font-size:14px;opacity:.85;margin-top:-8px}
+.lgpw{display:flex;width:min(300px,80vw);opacity:0;transform:translateY(16px);transition:opacity .35s .1s,transform .35s .1s;pointer-events:none}
+#login.pick .lgpw{opacity:1;transform:none;pointer-events:auto}
+#login.pick .lgav{transform:scale(1.04)}
+.lgpw input{flex:1;border:2px solid rgba(255,255,255,.75);background:rgba(255,255,255,.92);color:#000;min-height:36px}
+.lgpw input:focus{border-color:#fff;background:#fff}
+.lgpw button{min-height:36px;padding:0 10px;border:0;background:rgba(255,255,255,.25);color:#fff;font-size:16px}
+.lgpw .eye{background:#fff;color:#333;border-left:0;margin-left:-38px;width:36px;z-index:1;min-height:32px;height:32px;align-self:center;margin-right:2px}
+.lgmsg{min-height:20px;font-size:14px;text-align:center;max-width:300px}
+.lghint{font-size:13px;opacity:.75}
+.lgusers{position:absolute;left:20px;bottom:24px;display:flex;flex-direction:column;gap:2px}
+.lgusers button{display:flex;align-items:center;gap:10px;background:transparent;border:0;color:#fff;padding:6px 14px 6px 6px;min-height:44px;text-align:left}
+.lgusers button:hover,.lgusers button.on{background:rgba(255,255,255,.18);filter:none}
+.lgusers i{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.22);display:grid;place-items:center;font-style:normal;font-size:13px}
+.lgusers small{display:block;opacity:.75;font-size:12px}
+.lgclock{position:absolute;right:28px;bottom:24px;text-align:right;font-weight:300}
+.lgclock b{display:block;font-size:44px;font-weight:300;line-height:1}
+.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media(max-width:700px){.lgusers{position:static;margin-top:28px;flex-direction:row;flex-wrap:wrap;justify-content:center}.lgclock{display:none}}
+@media(prefers-reduced-motion:reduce){#login,.lgbox,.lgav,.lgpw{transition:none}.shake{animation:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
 <body>
+<div id="login" role="dialog" aria-label="Đăng nhập">
+<div class="lgbox" id="lgBox">
+<div class="lgav" id="lgAv">?</div>
+<p class="lgname" id="lgName">Chọn tài khoản</p>
+<div class="lgrole" id="lgRole">Chọn tài khoản ở góc dưới bên trái</div>
+<form class="lgpw" id="lgForm" autocomplete="off">
+<input type="password" id="lgPw" placeholder="Mật khẩu" aria-label="Mật khẩu">
+<button type="button" class="eye" id="lgEye" aria-label="Giữ để xem mật khẩu" title="Giữ để xem mật khẩu"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1.5 10S5 4 10 4s8.5 6 8.5 6-3.5 6-8.5 6S1.5 10 1.5 10z"/><circle cx="10" cy="10" r="2.6"/></svg></button>
+<button type="submit" aria-label="Đăng nhập">→</button>
+</form>
+<div class="lgmsg" id="lgMsg"></div>
+<div class="lghint" id="lgHint"></div>
+</div>
+<div class="lgusers" id="lgUsers"></div>
+<div class="lgclock"><b id="lgTime"></b><span id="lgDate"></span></div>
+</div>
 <div class="app">
-<div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><b>ETDMS</b><span class="tsub">Quản lý dữ liệu thử nghiệm</span><select id="edSel" class="edsel" aria-label="Chọn bản phần mềm"><option value="1">Bản 1 · Một máy (SQLite)</option><option value="2">Bản 2 · Máy chủ (PostgreSQL + mã hóa)</option></select><span class="tview" id="tview"></span><span class="usr"><span id="uName"></span><select id="uSel" aria-label="Đăng nhập với tài khoản"></select></span></div>
+<div class="titlebar"><svg class="appico" viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" fill="var(--red)"/><path d="M5 14l3-4 3 2 4-6" stroke="#fff" stroke-width="1.6" fill="none"/></svg><b>ETDMS</b><span class="tsub">Quản lý dữ liệu thử nghiệm</span><select id="edSel" class="edsel" aria-label="Chọn bản phần mềm"><option value="1">Bản 1 · Một máy (SQLite)</option><option value="2">Bản 2 · Máy chủ (PostgreSQL + mã hóa)</option></select><span class="tview" id="tview"></span><span class="usr"><button class="ubtn" id="bLogout" title="Đăng xuất"><i id="uIni"></i><span id="uName"></span><span aria-hidden="true">⏻</span></button><select id="uSel" hidden aria-hidden="true"></select></span><span class="winctl" aria-hidden="true"><span>&#x2015;</span><span>&#x25A2;</span><span>&#x2715;</span></span></div>
 <aside class="side">
 <nav id="nav">
 <a href="#lapghep"><svg viewBox="0 0 20 20"><rect x="2.5" y="7" width="4" height="6"/><rect x="8" y="7" width="4" height="6"/><rect x="13.5" y="7" width="4" height="6"/></svg>Cấu hình lắp ghép</a>
@@ -114,7 +206,7 @@ pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size
 <a href="#ketnoi"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="5"/><rect x="3" y="12" width="14" height="5"/><path d="M6 5.5h1M6 14.5h1"/></svg>Kết nối máy chủ</a>
 <a href="#nhatky"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg>Nhật ký</a>
 </nav>
-<p class="snote">Dữ liệu xử lý trong trình duyệt, không gửi đi đâu, mất khi tải lại trang.</p>
+<p class="snote">Bản xem trước. Dữ liệu xử lý trong trình duyệt, không gửi đi đâu, mất khi tải lại trang.</p>
 </aside>
 <main class="main" id="main"><div class="wrap">
  
@@ -198,7 +290,7 @@ pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size
 <div class="row" id="qSess"></div>
 <div class="kpis" id="qKpi"></div>
 <svg id="chart" height="300" role="img" aria-label="Biểu đồ giá trị theo thời gian"></svg>
-<p class="note">Trục ngang: thời gian kể từ đầu mỗi lần thử, để chồng các lần lên nhau. Đường đỏ là lần mới nhất.</p>
+<p class="note">Trục ngang: thời gian kể từ đầu mỗi lần thử, để chồng các lần lên nhau. Đường xanh là lần mới nhất.</p>
 <h3>Thống kê theo lần thử</h3>
 <div class="scroll" id="qStats"></div>
 <div class="row"><button class="alt" id="bCopy">Sao chép bảng thống kê (CSV)</button></div>
@@ -233,7 +325,7 @@ pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size
  
 <section data-v="taikhoan">
 <h2>Tài khoản và phân quyền</h2>
-<p class="note">Bản xem trước: chọn tài khoản ở góc phải thanh tiêu đề để thử từng vai trò, chưa có mật khẩu. Đăng nhập thật có mật khẩu nằm ở bản Python chạy với DB.</p>
+<p class="note">Bản xem trước: bấm tên tài khoản ở góc phải thanh tiêu đề để đăng xuất và đăng nhập bằng tài khoản khác. Mật khẩu mẫu hiện ngay dưới ô mật khẩu.</p>
 <h3>Quyền theo vai trò</h3>
 <div class="scroll" id="rTbl"></div>
 <h3>Danh sách tài khoản</h3>
@@ -241,6 +333,7 @@ pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size
 <div class="grid" style="margin-top:12px">
 <div><label for="nUser">Tài khoản mới</label><input id="nUser" autocomplete="off"></div>
 <div><label for="nName">Họ tên</label><input id="nName" autocomplete="off"></div>
+<div><label for="nPass">Mật khẩu</label><input id="nPass" type="password" autocomplete="new-password"></div>
 <div><label for="nRole">Vai trò</label><select id="nRole"><option value="viewer">Viewer</option><option value="engineer" selected>Engineer</option><option value="admin">Admin</option></select></div>
 </div>
 <div class="row"><button id="bUser">Thêm tài khoản</button></div>
@@ -326,11 +419,12 @@ const ROLE_PERMS = {
 };
 const ROLE_LBL = {viewer: 'Viewer', engineer: 'Engineer', admin: 'Admin'};
 const USERS = [
-  {username: 'admin', name: 'Quản trị', role: 'admin'},
-  {username: 'kythuat1', name: 'Kỹ thuật 1', role: 'engineer'},
-  {username: 'xem1', name: 'Người xem 1', role: 'viewer'},
+  {username: 'admin', name: 'Quản trị', role: 'admin', pw: 'admin123', demo: 'admin123'},
+  {username: 'kythuat1', name: 'Kỹ thuật 1', role: 'engineer', pw: 'kythuat123', demo: 'kythuat123'},
+  {username: 'xem1', name: 'Người xem 1', role: 'viewer', pw: 'xem12345', demo: 'xem12345'},
 ];
-let CUR = USERS[0];
+const SYSTEM = {username: 'he-thong', name: 'Hệ thống', role: 'admin'};
+let CUR = SYSTEM;   // dữ liệu mẫu được nạp dưới tên Hệ thống, rồi hiện màn hình đăng nhập
 const can = p => ROLE_PERMS[CUR.role].includes(p);
 const audit = (action, detail) => DB.audit.unshift({at: new Date(), user: CUR.username, action, detail});
  
@@ -516,7 +610,7 @@ function renderIssues() {
   const f = DB.files.find(x => x.id == sel.value); if (!f) { $('kOut').innerHTML = '<p>Chưa có file.</p>'; return; }
   const ord = {ERROR: 0, WARN: 1, INFO: 2};
   const c = l => f.issues.filter(i => i.level === l).length;
-  $('kOut').innerHTML = `<div class="kpis"><div><b class="big">${f.rows.toLocaleString('vi-VN')}</b><span>dòng x ${f.cols} cột</span></div><div><b class="big" style="color:var(--red)">${c('ERROR')}</b><span>lỗi</span></div><div><b class="big" style="color:var(--amber)">${c('WARN')}</b><span>cảnh báo</span></div><div><b class="big">${c('INFO')}</b><span>thông tin</span></div><div><b class="big">${Math.round(f.ms)} ms</b><span>thời gian xử lý</span></div></div>
+  $('kOut').innerHTML = `<div class="kpis"><div><b class="big">${f.rows.toLocaleString('vi-VN')}</b><span>dòng x ${f.cols} cột</span></div><div><b class="big" style="color:var(--err)">${c('ERROR')}</b><span>lỗi</span></div><div><b class="big" style="color:var(--amber)">${c('WARN')}</b><span>cảnh báo</span></div><div><b class="big">${c('INFO')}</b><span>thông tin</span></div><div><b class="big">${Math.round(f.ms)} ms</b><span>thời gian xử lý</span></div></div>
   <p class="note">Phân cách: ${esc(f.meta.sep ?? '–')}${f.meta.sheet ? ', sheet ' + esc(f.meta.sheet) : ''}. Thông số mới tạo: ${f.nNew}.</p>
   <table class="stack"><thead><tr><th>Mức</th><th>Quy tắc</th><th>Cột</th><th>Số lượng</th><th>Mô tả</th></tr></thead><tbody>${[...f.issues].sort((a, b) => ord[a.level] - ord[b.level]).map(i => `<tr><td><span class="tag ${i.level}">${i.level}</span></td><td>${esc(i.rule)}</td><td>${esc(i.col ?? '')}</td><td class="n">${i.count.toLocaleString('vi-VN')}</td><td>${esc(i.msg)}</td></tr>`).join('') || '<tr><td colspan="5">Không phát hiện vấn đề.</td></tr>'}</tbody></table>`;
 }
@@ -669,7 +763,9 @@ $('bParam').addEventListener('click', () => {
 // ---------- Điều hướng ----------
 const views = ['saoluu', 'ketnoi', 'taikhoan', 'lapghep', 'quet', 'nhap', 'kiemtra', 'tracuu', 'sosanh', 'thongso', 'nhatky'];
 function route() {
-  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'lapghep';
+  let v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'lapghep';
+  // Mục đang bị ẩn theo vai trò hoặc theo bản thì không mở được bằng đường dẫn trực tiếp
+  if (document.querySelector(`nav a[href="#${v}"]`)?.hidden) v = 'lapghep';
   document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('on', s.dataset.v === v));
   document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
   $('tview').textContent = document.querySelector(`nav a[href="#${v}"]`)?.textContent || '';
@@ -778,7 +874,7 @@ function afterUpdate() { renderScan(); qOn.clear(); renderAll(); const eng = sca
 function renderScan() {
   const c = f => scanRows.filter(f).length, m = scanMeta || {};
   const pend = c(r => r.status === 'pending');
-  $('sKpi').innerHTML = [[m.nMatch ?? 0, `file khớp đúng mã / ${m.nAll ?? 0} file`], [c(r => r.status === 'exists'), 'đã có trong DB'], [pend, 'đủ điều kiện, chờ Update'], [c(r => r.status === 'saved'), 'vừa lưu'], [c(r => r.status === 'fail'), 'không đạt, bỏ qua']].map(([b, l], i) => `<div><b class="big" ${i === 2 && b ? 'style="color:var(--red)"' : ''}>${b}</b><span>${l}</span></div>`).join('');
+  $('sKpi').innerHTML = [[m.nMatch ?? 0, `file khớp đúng mã / ${m.nAll ?? 0} file`], [c(r => r.status === 'exists'), 'đã có trong DB'], [pend, 'đủ điều kiện, chờ Update'], [c(r => r.status === 'saved'), 'vừa lưu'], [c(r => r.status === 'fail'), 'không đạt, bỏ qua']].map(([b, l], i) => `<div><b class="big" ${i === 2 && b ? 'style="color:var(--err)"' : ''}>${b}</b><span>${l}</span></div>`).join('');
   const chain = r => { const tag = (r.tag || '').toUpperCase(); return tag && isFinite(r.t) ? chainUp(tag, r.t).map(esc).join(' → ') : '–'; };
   const cell = (r, i) => {
     if (r.status === 'exists') return `<td>${esc(r.tag ?? '–')}</td><td>–</td><td>Đã có trong DB</td><td>Có</td><td></td>`;
@@ -877,7 +973,7 @@ function renderPanel(c) {
   <p>${p ? `Đang lắp vào <b>${esc(p)}</b> từ ${dshort(pl.from)}.` : 'Hiện không lắp vào thành phần nào.'} ${kids.length ? `Đang chứa: <b>${kids.map(esc).join(', ')}</b>.` : ''} ${can('assembly') ? '' : '<!--'}<button class="alt sm" id="aMove">Lắp hoặc chuyển ${esc(c)}</button>${can('assembly') ? '' : '-->'}</p>
   <h3>Lịch sử lắp ghép</h3>
   <div class="tl">${hist.map(l => { const me = l.child === c; return `<div><span>${me ? `Lắp vào <b>${esc(l.parent)}</b>` : `<b>${esc(l.child)}</b> lắp vào`}</span><i><i class="${l.to == null ? 'open' : ''}" style="left:${pos(l.from)}%;width:${Math.max(.8, pos(l.to ?? now) - pos(l.from))}%"></i>${sess.map(s => `<em style="left:${pos(s.start)}%" title="${esc(s.code)}"></em>`).join('')}</i><span class="note">${dshort(l.from)} → ${dshort(l.to)}</span></div>`; }).join('') || '<p class="note">Chưa có lịch sử lắp ghép.</p>'}</div>
-  <p class="note">Thanh đỏ là đang lắp. Vạch nhỏ là thời điểm các lần thử.</p>
+  <p class="note">Thanh xanh là đang lắp. Vạch nhỏ là thời điểm các lần thử.</p>
   <h3>Data thử nghiệm</h3>
   ${rows.length ? `<div class="grid"><div><label for="aParam">Thông số</label><select id="aParam">${keys.map(k => `<option ${k === key ? 'selected' : ''}>${esc(k)}</option>`).join('')}</select></div></div>
   <svg id="aChart" height="240" role="img" aria-label="Lịch sử thông số của thành phần" style="margin-top:12px"></svg>
@@ -921,12 +1017,12 @@ function applyRole() {
   document.querySelectorAll('[data-need]').forEach(e => { const ok = can(e.dataset.need); e.hidden = ok; });
   document.querySelector('nav a[href="#taikhoan"]').hidden = !can('users');
   $('drop').classList.toggle('off', !can('import'));
-  $('uName').textContent = `${CUR.name} · ${ROLE_LBL[CUR.role]}`;
+  $('uName').textContent = `${CUR.name} · ${ROLE_LBL[CUR.role]}`; $('uIni').textContent = ini(CUR);
   if (location.hash === '#taikhoan' && !can('users')) location.hash = '#lapghep';
 }
 function renderUsers() {
   $('uSel').innerHTML = USERS.map(u => `<option value="${esc(u.username)}" ${u === CUR ? 'selected' : ''}>${esc(u.username)} (${ROLE_LBL[u.role]})</option>`).join('');
-  $('usTbl').innerHTML = `<table class="stack"><thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Vai trò</th><th></th></tr></thead><tbody>${USERS.map((u, i) => `<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td><td><select data-ui="${i}" ${u === CUR ? 'disabled' : ''}>${Object.keys(ROLE_PERMS).map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${ROLE_LBL[r]}</option>`).join('')}</select></td><td>${u === CUR ? '<span class="note">Đang dùng</span>' : `<button class="alt sm" data-ud="${i}">Xóa</button>`}</td></tr>`).join('')}</tbody></table>`;
+  $('usTbl').innerHTML = `<table class="stack"><thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Vai trò</th><th></th></tr></thead><tbody>${USERS.map((u, i) => `<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td><td><select data-ui="${i}" ${u === CUR || !can('users') ? 'disabled' : ''}>${Object.keys(ROLE_PERMS).map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${ROLE_LBL[r]}</option>`).join('')}</select></td><td>${u === CUR ? '<span class="note">Đang dùng</span>' : `<button class="alt sm" data-ud="${i}" ${can('users') ? '' : 'disabled'}>Xóa</button>`}</td></tr>`).join('')}</tbody></table>`;
   $('rTbl').innerHTML = `<table class="stack"><thead><tr><th>Quyền</th>${Object.keys(ROLE_PERMS).map(r => `<th>${ROLE_LBL[r]}</th>`).join('')}</tr></thead><tbody>${[['Xem, tra cứu, biểu đồ, sao chép bảng', null], ['Quét động cơ, Update vào DB, nhập file', 'scan'], ['Cập nhật lắp ghép', 'assembly'], ['Sửa thông số chuẩn, alias, điều kiện kiểm tra', 'params'], ['Xóa lần thử', 'delete'], ['Quản lý tài khoản, kết nối máy chủ', 'users'], ['Sao lưu, phục hồi', 'backup']].map(([t, p]) => `<tr><td>${t}</td>${Object.keys(ROLE_PERMS).map(r => `<td>${!p || ROLE_PERMS[r].includes(p) ? '✓' : '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
 }
 $('uSel').addEventListener('change', e => { CUR = USERS.find(u => u.username === e.target.value); audit('Đăng nhập', `${CUR.username} (${ROLE_LBL[CUR.role]})`); renderUsers(); applyRole(); renderAll(); applyEdition(); });
@@ -936,7 +1032,8 @@ $('bUser').addEventListener('click', () => {
   if (!can('users')) return;
   const un = $('nUser').value.trim().toLowerCase(); if (!un) { toast('Nhập tên tài khoản'); return; }
   if (USERS.some(u => u.username === un)) { toast('Tài khoản đã có'); return; }
-  USERS.push({username: un, name: $('nName').value.trim() || un, role: $('nRole').value});
+  if ($('nPass').value.length < 6) { toast('Mật khẩu tối thiểu 6 ký tự'); return; }
+  USERS.push({username: un, name: $('nName').value.trim() || un, role: $('nRole').value, pw: $('nPass').value}); $('nPass').value = '';
   audit('Thêm tài khoản', `${un} (${ROLE_LBL[$('nRole').value]})`); $('nUser').value = ''; $('nName').value = ''; renderUsers(); renderAudit();
 });
 $('sessTbl').addEventListener('click', e => {
@@ -1064,7 +1161,49 @@ function applyEdition() {
 }
 $('edSel').addEventListener('change', e => { EDITION = e.target.value; try { localStorage.setItem('etdms-edition', EDITION); } catch {} audit('Chuyển bản', ED[EDITION].name); applyEdition(); renderAudit(); toast(`Đang xem ${ED[EDITION].name}`); });
  
-renderUsers(); applyRole(); renderAll(); applyEdition(); route();
+// ---------- Màn hình đăng nhập kiểu Windows 10 ----------
+const ini = u => (u.name || u.username).split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+let lgPick = null;
+function renderLogin() {
+  $('lgUsers').innerHTML = USERS.filter(u => u.active !== false).map(u => `<button type="button" data-u="${esc(u.username)}" class="${lgPick === u ? 'on' : ''}"><i>${esc(ini(u))}</i><span>${esc(u.name)}<small>${esc(u.username)} · ${ROLE_LBL[u.role]}</small></span></button>`).join('');
+}
+function pickUser(u) {
+  lgPick = u; const L = $('login');
+  L.classList.remove('pick'); void L.offsetWidth;          // chạy lại hiệu ứng mỗi lần chọn
+  $('lgAv').textContent = ini(u); $('lgName').textContent = u.name; $('lgRole').textContent = `${u.username} · ${ROLE_LBL[u.role]}`;
+  $('lgMsg').textContent = ''; $('lgPw').value = ''; $('lgPw').type = 'password';
+  $('lgHint').textContent = u.demo ? `Bản xem trước: mật khẩu là ${u.demo}` : '';
+  L.classList.add('pick'); renderLogin();
+  setTimeout(() => $('lgPw').focus(), 150);
+}
+function showLogin() {
+  lgPick = null; const L = $('login'); L.classList.remove('off', 'pick');
+  $('lgAv').textContent = '?'; $('lgName').textContent = 'Chọn tài khoản'; $('lgRole').textContent = 'Chọn tài khoản ở góc dưới bên trái';
+  $('lgMsg').textContent = ''; $('lgHint').textContent = ''; renderLogin();
+}
+$('lgUsers').addEventListener('click', e => { const b = e.target.closest('button[data-u]'); if (b) pickUser(USERS.find(u => u.username === b.dataset.u)); });
+$('lgForm').addEventListener('submit', e => {
+  e.preventDefault(); if (!lgPick) return;
+  if ($('lgPw').value !== lgPick.pw) {
+    CUR = lgPick; audit('Đăng nhập sai', lgPick.username); CUR = SYSTEM;
+    $('lgMsg').textContent = 'Mật khẩu không đúng. Hãy thử lại.'; const B = $('lgBox'); B.classList.remove('shake'); void B.offsetWidth; B.classList.add('shake');
+    $('lgPw').select(); renderAudit(); return;
+  }
+  CUR = lgPick; $('lgPw').value = ''; $('lgPw').type = 'password';
+  audit('Đăng nhập', `${CUR.username} (${ROLE_LBL[CUR.role]})`);
+  $('login').classList.add('off'); renderUsers(); applyRole(); renderAll(); applyEdition(); route();
+});
+// Nút con mắt: giữ để xem mật khẩu, thả ra thì ẩn (giống Windows 10)
+const eyeOn = e => { e.preventDefault(); $('lgPw').type = 'text'; }, eyeOff = () => { $('lgPw').type = 'password'; };
+['pointerdown'].forEach(ev => $('lgEye').addEventListener(ev, eyeOn));
+['pointerup', 'pointerleave', 'pointercancel', 'blur'].forEach(ev => $('lgEye').addEventListener(ev, eyeOff));
+$('lgEye').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') eyeOn(e); });
+$('lgEye').addEventListener('keyup', eyeOff);
+$('bLogout').addEventListener('click', () => { audit('Đăng xuất', CUR.username); CUR = SYSTEM; renderAudit(); showLogin(); });
+function tick() { const d = new Date(); $('lgTime').textContent = d.toLocaleTimeString('vi-VN', {hour: '2-digit', minute: '2-digit'}); $('lgDate').textContent = d.toLocaleDateString('vi-VN', {weekday: 'long', day: 'numeric', month: 'long'}); }
+tick(); setInterval(tick, 15000);
+ 
+renderUsers(); applyRole(); renderAll(); applyEdition(); route(); showLogin();
 (async () => {
   // Trạng thái mở đầu: DC33 đã lưu hết; DC32 đã lưu 3 file cũ, còn file mới chờ Update
   await runScan(sampleFolder(), 'DC33'); scanRows.forEach((r, i) => r.status === 'pending' && updateRow(i));
