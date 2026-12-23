@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý dữ liệu thử nghiệm</title>
+<meta name="claude:search" content="Chương trình quản lý dữ liệu thử nghiệm kỹ thuật: nhập file log CSV, TXT, DAT, XLSX, tự kiểm tra lỗi, chuẩn hóa tên thông số và đơn vị, rồi tra cứu, vẽ biểu đồ, thống kê Min Max Average Std và so sánh giữa các lần thử. Giao diện trắng đen với điểm nhấn đỏ, kiểu bảng giờ tàu Thụy Sĩ, có sơ đồ luồng xử lý và bảng theo dõi tiến độ các module.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#333);--soft:light-dark(#f3f3f3,#1a1a1a);--red:#e4002b;--amber:light-dark(#b06a00,#f0a73a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header{border-top:10px solid var(--ink)}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0;font-stretch:112%;font-weight:800}
+h2{font-size:24px;line-height:1.15;margin:0 0 12px;font-stretch:112%;font-weight:800}
+h3{font-size:17px;margin:20px 0 8px}
+p{margin:6px 0;max-width:70ch}
+.sub{color:var(--grey)}
+.flow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:3px solid var(--ink);margin-top:20px}
+.flow div{padding:10px 8px 6px 0;border-right:1px solid var(--line)}
+.flow b{display:block;font-size:clamp(24px,4.5vw,44px);font-stretch:112%;font-weight:800;line-height:1}
+.flow span{font-size:13px;color:var(--grey)}
+.flow .hot b{color:var(--red)}
+@media(max-width:640px){.flow{grid-template-columns:repeat(4,minmax(0,1fr))}.flow div{border-bottom:1px solid var(--line)}}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:3px solid var(--ink);display:flex;overflow-x:auto;padding-left:max(5vw,16px)}
+nav a{flex:none;padding:12px 14px;min-height:44px;color:var(--ink);text-decoration:none;font-weight:600;border-bottom:4px solid transparent}
+nav a.on{border-color:var(--red)}
+nav a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+section[data-v]{display:none}section[data-v].on{display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px 20px}
+label{display:block;font-size:14px;color:var(--grey);margin-bottom:4px}
+input,select,textarea{font:16px Archivo,system-ui,sans-serif;width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);border-radius:0}
+input[type=checkbox]{width:22px;min-height:22px;vertical-align:middle;accent-color:var(--red)}
+button{font:600 16px Archivo,system-ui,sans-serif;min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer;border-radius:0}
+button.alt{background:var(--bg);color:var(--ink)}
+button.red{background:var(--red);border-color:var(--red);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:12px 0}
+.drop{border:2px dashed var(--ink);padding:22px;text-align:center}
+.drop.over{background:var(--soft)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;border-bottom:2px solid var(--ink);padding:6px 8px;font-weight:700;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:6px 8px;vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;padding:1px 6px;font-size:13px;font-weight:700;color:#fff}
+.ERROR{background:var(--red)}.WARN{background:var(--amber)}.INFO{background:var(--grey)}
+.q1{color:var(--amber);font-weight:700}.q2{color:var(--red);font-weight:700}
+.big{font-size:clamp(30px,5vw,48px);font-weight:800;font-stretch:112%;line-height:1}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border-top:3px solid var(--ink)}
+.kpis div{padding:10px 10px 10px 0}
+.kpis span{display:block;font-size:13px;color:var(--grey)}
+svg{display:block;width:100%}
+.bars div{display:grid;grid-template-columns:7em minmax(0,1fr) 8em;gap:8px;align-items:center;margin:6px 0}
+.bars i{display:block;height:26px;background:var(--ink)}
+.bars i.first{background:var(--red)}
+.note{font-size:13px;color:var(--grey)}
+.log{font-size:14px}
+.fc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr) 36px) minmax(0,1.2fr);gap:0;align-items:center;margin:8px 0 6px}
+.fc a{display:block;border:3px solid var(--ink);padding:10px 8px;color:var(--ink);text-decoration:none;background:var(--bg);min-height:0}
+.fc a:hover{background:var(--soft)}
+.fc a b{display:block;font-size:15px;line-height:1.2}
+.fc a strong{display:block;font-size:26px;font-weight:800;font-stretch:112%;margin-top:6px;line-height:1}
+.fc a span{display:block;font-size:13px;color:var(--grey);margin-top:4px}
+.fc a.w{border-color:var(--amber)}.fc a.e{border-color:var(--red)}
+.fc .ar{display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:var(--red)}
+.fc .out{display:grid;gap:6px}.fc .out a{min-height:0;padding:6px 8px}
+.fc .out a strong{font-size:18px;margin-top:2px}
+@media(max-width:900px){.fc{grid-template-columns:minmax(0,1fr)}.fc a{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline}.fc a strong{margin:0;grid-row:span 2;font-size:24px}.fc .ar{height:28px}.fc .ar::after{content:'↓'}.fc .ar i{display:none}.fc .out{grid-template-columns:repeat(3,minmax(0,1fr))}.fc .out a{display:block}}
+.st{display:inline-block;padding:2px 8px;font-size:13px;font-weight:700;border:2px solid var(--ink);cursor:pointer;background:var(--bg);color:var(--ink);min-height:32px;font-family:inherit}
+.st.done{background:var(--ink);color:var(--bg)}.st.part{border-color:var(--amber);color:var(--amber)}.st.todo{color:var(--grey);border-color:var(--line)}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) 5em;gap:10px;align-items:center;margin:4px 0 10px}
+.ph i{display:block;height:12px;background:var(--line)}.ph i i{height:100%;background:var(--red)}
+.ok{color:var(--ink)}.warn{color:var(--amber);font-weight:700}.err{color:var(--red);font-weight:700}
+#toast{position:fixed;left:16px;right:16px;bottom:16px;max-width:520px;margin:auto;background:var(--ink);color:var(--bg);padding:12px 16px;display:none;z-index:9}
+pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--grey)}.stack td:empty{display:none}.bars div{grid-template-columns:5em minmax(0,1fr) 6.5em}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band">
+<div class="wrap">
+<h1>Quản lý dữ liệu thử nghiệm</h1>
+<p class="sub">ETDMS: nhập, kiểm tra, chuẩn hóa, tra cứu và so sánh dữ liệu log thử nghiệm. Dữ liệu chỉ xử lý trong trình duyệt của bạn, không gửi đi đâu, và mất khi tải lại trang.</p>
+<div class="flow" id="flow"></div>
+</div>
+</header>
+
+<nav id="nav">
+<a href="#theodoi">Sơ đồ, tiến độ</a>
+<a href="#nhap">Nhập file</a>
+<a href="#kiemtra">Kiểm tra</a>
+<a href="#tracuu">Tra cứu, biểu đồ</a>
+<a href="#sosanh">So sánh lịch sử</a>
+<a href="#thongso">Thông số chuẩn</a>
+<a href="#nhatky">Nhật ký</a>
+</nav>
+
+<main class="band"><div class="wrap">
+
+<section data-v="theodoi">
+<h2>Sơ đồ luồng xử lý dữ liệu</h2>
+<p>Số liệu cập nhật trực tiếp theo dữ liệu đang có. Chạm vào một bước để mở màn hình tương ứng. Viền vàng là có cảnh báo, viền đỏ là có lỗi.</p>
+<div class="fc" id="fc"></div>
+<h3>Theo dõi từng file qua các bước</h3>
+<div class="scroll" id="trk"></div>
+<h2 style="margin-top:32px">Tiến độ xây dựng hệ thống</h2>
+<p>Chạm vào trạng thái để đổi: Xong, Đang làm, Chưa làm. Trạng thái được nhớ trên thiết bị này.</p>
+<div id="road"></div>
+<div class="row"><button class="alt" id="bRoadReset">Đặt lại trạng thái ban đầu</button></div>
+</section>
+
+<section data-v="nhap">
+<h2>Nhập file log</h2>
+<p>Hỗ trợ CSV, TXT, DAT (phân cách bằng <code>,</code> <code>;</code> tab, <code>|</code> hoặc khoảng trắng) và XLSX. Dòng đầu là tên cột; đơn vị viết trong ngoặc như <code>Engine Temp [degF]</code> sẽ được tự tách.</p>
+<div class="grid">
+<div><label for="fSess">Mã lần thử nghiệm</label><input id="fSess" value="RUN4"></div>
+<div><label for="fEq">Mã thiết bị</label><input id="fEq" value="ENG-01"></div>
+<div><label for="fType">Loại</label><select id="fType"><option>Thử nghiệm</option><option>Vận hành</option><option>Bảo dưỡng</option></select></div>
+</div>
+<p><label style="display:inline;color:inherit"><input type="checkbox" id="fAuto" checked> Tự tạo thông số cho cột chưa ánh xạ</label></p>
+<div class="drop" id="drop">
+<p style="margin:0 auto 10px">Kéo thả file vào đây, hoặc</p>
+<input type="file" id="fFile" multiple accept=".csv,.txt,.tsv,.dat,.log,.xlsx,.xls" style="max-width:360px;margin:auto">
+</div>
+<div class="row">
+<button class="alt" id="bSample">Sinh thêm 1 file mẫu vào lần thử trên</button>
+<button class="alt" id="bBig">Thử tải nặng: 203 cột x 18.000 dòng</button>
+</div>
+<div id="impOut"></div>
+<h3>Các lần thử nghiệm trong CSDL</h3>
+<div id="sessTbl"></div>
+</section>
+
+<section data-v="kiemtra">
+<h2>Kết quả kiểm tra dữ liệu</h2>
+<p>Lỗi không làm dừng việc nhập: dữ liệu vẫn được lưu, giá trị lỗi được đánh dấu chất lượng để loại khi thống kê.</p>
+<div class="row"><div style="flex:1 1 240px"><label for="kFile">File</label><select id="kFile"></select></div></div>
+<div id="kOut"></div>
+</section>
+
+<section data-v="tracuu">
+<h2>Tra cứu và thống kê</h2>
+<div class="grid">
+<div><label for="qParam">Thông số</label><select id="qParam"></select></div>
+<div><label for="qEq">Thiết bị</label><select id="qEq"></select></div>
+<div><label for="qGood">Chất lượng</label><select id="qGood"><option value="1">Chỉ giá trị tốt</option><option value="0">Mọi giá trị số</option></select></div>
+</div>
+<p class="note" style="margin-top:10px">Lần thử nghiệm (chạm để bật tắt):</p>
+<div class="row" id="qSess"></div>
+<div class="kpis" id="qKpi"></div>
+<svg id="chart" height="300" role="img" aria-label="Biểu đồ giá trị theo thời gian"></svg>
+<p class="note">Trục ngang: thời gian kể từ đầu mỗi lần thử, để chồng các lần lên nhau. Đường đỏ là lần mới nhất.</p>
+<h3>Thống kê theo lần thử</h3>
+<div class="scroll" id="qStats"></div>
+<div class="row"><button class="alt" id="bCopy">Sao chép bảng thống kê (CSV)</button></div>
+<h3>Giá trị đo (50 dòng đầu của lần thử đầu tiên được chọn)</h3>
+<div class="scroll" id="qRows"></div>
+</section>
+
+<section data-v="sosanh">
+<h2>So sánh lịch sử một thông số</h2>
+<div class="grid"><div><label for="cParam">Thông số</label><select id="cParam"></select></div></div>
+<div id="cOut" style="margin-top:16px"></div>
+</section>
+
+<section data-v="thongso">
+<h2>Danh mục thông số chuẩn</h2>
+<p>Ánh xạ tên cột trong log về thông số chuẩn và đơn vị chuẩn. Thay đổi áp dụng cho các file nhập sau.</p>
+<div class="grid">
+<div><label for="pCode">Mã thông số</label><input id="pCode" placeholder="vd ENGINE_TEMP"></div>
+<div><label for="pAlias">Tên cột trong log (alias)</label><input id="pAlias" placeholder="vd Engine Temp"></div>
+<div><label for="pUnit">Đơn vị chuẩn</label><input id="pUnit" placeholder="vd degC"></div>
+<div><label for="pMin">Ngưỡng dưới</label><input id="pMin" inputmode="decimal"></div>
+<div><label for="pMax">Ngưỡng trên</label><input id="pMax" inputmode="decimal"></div>
+</div>
+<div class="row"><button id="bParam">Lưu thông số</button></div>
+<div class="scroll" id="pTbl"></div>
+<h3>Quy tắc đổi đơn vị</h3>
+<div id="uTbl"></div>
+</section>
+
+<section data-v="nhatky">
+<h2>Nhật ký thao tác</h2>
+<div id="aTbl" class="log"></div>
+</section>
+
+</div></main>
+<div id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (x, d) => x == null || !isFinite(x) ? '–' : Math.abs(x) >= 1e7 ? x.toExponential(3) : x.toLocaleString('vi-VN', {maximumFractionDigits: d ?? 3});
+const toast = m => { const t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 3500); };
+
+// ---------- "CSDL" trong bộ nhớ ----------
+const DB = {
+  params: [
+    {code:'ENGINE_TEMP', name:'Nhiệt độ động cơ', unit:'degC', min:0, max:150, type:'float', aliases:['engine temp']},
+    {code:'OIL_PRESS', name:'Áp suất dầu', unit:'kPa', min:0, max:1000, type:'float', aliases:['oil pressure','oil press']},
+  ],
+  conv: {'degF>degC':[5/9,-32*5/9], 'K>degC':[1,-273.15], 'bar>kPa':[100,0], 'psi>kPa':[6.894757,0], 'MPa>kPa':[1000,0], 'mV>V':[0.001,0], 'mA>A':[0.001,0], 'kW>W':[1000,0]},
+  sessions: [], files: [], audit: [], hashes: new Set(),
+};
+const audit = (action, detail) => DB.audit.unshift({at: new Date(), action, detail});
+
+const normAlias = s => String(s).replace(/[\s_\-.]+/g, ' ').trim().toLowerCase();
+const normUnit = u => { if (!u) return null; u = u.trim().replace('°', 'deg').replace(/\s/g, ''); return ({degc:'degC', c:'degC', degf:'degF', f:'degF'})[u.toLowerCase()] || u; };
+const findParam = col => DB.params.find(p => p.aliases.includes(normAlias(col)));
+
+// ---------- Parser ----------
+function detectSep(lines) {
+  let best = null, bestScore = 0;
+  for (const d of [',', ';', '\t', '|']) {
+    const c = lines.slice(0, 20).map(l => l.split(d).length - 1);
+    const score = c[0] > 0 && c.every(x => x === c[0]) ? c[0] + 1000 : Math.min(...c);
+    if (score > bestScore) { bestScore = score; best = d; }
+  }
+  return best || 'ws';
+}
+function splitLine(line, sep) {
+  if (sep === 'ws') return line.trim().split(/\s+/);
+  if (!line.includes('"')) return line.split(sep).map(s => s.trim());
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) { if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; } else if (ch === '"') q = false; else cur += ch; }
+    else if (ch === '"') q = true; else if (ch === sep) { out.push(cur.trim()); cur = ''; } else cur += ch;
+  }
+  out.push(cur.trim()); return out;
+}
+function parseText(text) {
+  let lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter(l => l.trim());
+  const comments = [];
+  while (lines.length && /^\s*(#|\/\/|;)/.test(lines[0])) comments.push(lines.shift());
+  const sep = detectSep(lines);
+  const header = splitLine(lines[0], sep);
+  const rows = lines.slice(1).map(l => splitLine(l, sep));
+  return {header, rows, meta: {sep: sep === '\t' ? 'tab' : sep === 'ws' ? 'khoảng trắng' : sep, comments: comments.length}};
+}
+function parseXlsx(buf) {
+  const wb = XLSX.read(buf, {type: 'array', cellDates: false, raw: false});
+  const sh = wb.Sheets[wb.SheetNames[0]];
+  const aoa = XLSX.utils.sheet_to_json(sh, {header: 1, raw: false, defval: ''});
+  return {header: aoa[0].map(String), rows: aoa.slice(1).filter(r => r.some(c => c !== '')).map(r => r.map(String)), meta: {sheet: wb.SheetNames[0]}};
+}
+const UNIT_RE = /^\s*(.*?)\s*[\[(]\s*([^\])]+?)\s*[\])]\s*$/;
+const NA = new Set(['', 'NA', 'NaN', 'nan', 'NULL', '-']);
+const parseTime = s => { if (!s) return NaN; s = String(s).trim(); if (/^\d{4}-\d\d-\d\d \d/.test(s)) s = s.replace(' ', 'T'); return Date.parse(s); };
+const median = a => { const b = Float64Array.from(a).sort(); const m = b.length >> 1; return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; };
+
+// ---------- Quy trình: Parser -> Kiểm tra -> Chuẩn hóa -> Lưu ----------
+function ingest(name, parsed, sessCode, eq, type, auto, hash) {
+  const t0 = performance.now();
+  const issues = [];
+  const I = (level, rule, msg, col, count = 1) => issues.push({level, rule, msg, col, count});
+  // tách tên và đơn vị, khử tên trùng
+  const seen = {};
+  const cols = parsed.header.map(h => {
+    const m = UNIT_RE.exec(h); let n = m ? m[1] : String(h).trim(); const u = m ? normUnit(m[2]) : null;
+    n = n || 'unnamed'; if (seen[n]) n = n + '__' + (++seen[n]); else seen[n] = 1;
+    return {name: n, unit: u};
+  });
+  const rows = parsed.rows;
+  const nR = rows.length, nC = cols.length;
+  if (!nR) { I('ERROR', 'empty', 'File không có dòng dữ liệu'); return {issues, rejected: true}; }
+  // cột thời gian
+  const hints = ['timestamp','time','datetime','date_time','date','thoi_gian','thoigian'];
+  let tc = cols.findIndex(c => hints.includes(c.name.toLowerCase().replace(/ /g, '_')));
+  if (tc < 0) { const s = rows.slice(0, 200).map(r => r[0]).filter(Boolean); if (s.length && s.filter(x => isNaN(+x) && !isNaN(parseTime(x))).length / s.length >= .9) tc = 0; }
+  const T = new Float64Array(nR);
+  if (tc >= 0) {
+    let bad = 0, dup = 0, unordered = false; const st = new Set();
+    for (let i = 0; i < nR; i++) { const t = parseTime(rows[i][tc]); T[i] = t; if (isNaN(t)) bad++; else { if (st.has(t)) dup++; st.add(t); if (i && t < T[i - 1]) unordered = true; } }
+    if (bad) I('ERROR', 'bad_timestamp', `${bad} giá trị thời gian không đọc được`, cols[tc].name, bad);
+    if (dup) I('WARN', 'duplicate_timestamp', `${dup} thời điểm bị lặp`, cols[tc].name, dup);
+    if (unordered) I('INFO', 'unordered_time', 'Thời gian không tăng dần', cols[tc].name);
+  } else { I('INFO', 'no_time_column', 'Không có cột thời gian, dùng số thứ tự dòng (1 giây/dòng)'); for (let i = 0; i < nR; i++) T[i] = i * 1000; }
+  // dòng trùng
+  { const st = new Set(); let d = 0; for (const r of rows) { const k = r.join('\u0001'); if (st.has(k)) d++; else st.add(k); } if (d) I('WARN', 'duplicate_row', `${d} dòng trùng lặp hoàn toàn`, null, d); }
+
+  // phiên thử nghiệm
+  let S = DB.sessions.find(s => s.code === sessCode);
+  if (!S) { S = {code: sessCode, eq, type, series: {}, files: [], start: Infinity, end: -Infinity}; DB.sessions.push(S); }
+  let nNew = 0, nVals = 0; const unmapped = [];
+  for (let c = 0; c < nC; c++) {
+    if (c === tc) continue;
+    const col = cols[c];
+    const raw = new Array(nR); let miss = 0;
+    for (let i = 0; i < nR; i++) { const v = rows[i][c]; if (v == null || NA.has(v)) { raw[i] = null; miss++; } else raw[i] = v; }
+    if (miss === nR) { I('WARN', 'empty_column', 'Cột rỗng hoàn toàn', col.name, nR); continue; }
+    if (miss) I('INFO', 'missing', `${miss} ô trống (${(miss / nR * 100).toFixed(1)}%)`, col.name, miss);
+    const num = new Float64Array(nR); let nonnum = 0, firstBad = -1, big = 0;
+    for (let i = 0; i < nR; i++) { if (raw[i] === null) { num[i] = NaN; continue; } const x = Number(raw[i].replace(/,(?=\d{3}\b)/g, '')); num[i] = x; if (isNaN(x)) { nonnum++; if (firstBad < 0) firstBad = i; } else if (Math.abs(x) > 9.223372036854776e18) big++; }
+    const isNum = nonnum / (nR - miss) <= .5;
+    if (isNum && nonnum) I('WARN', 'non_numeric', `${nonnum} giá trị không phải số (vd dòng ${firstBad + 1}: "${raw[firstBad]}")`, col.name, nonnum);
+    if (big) I('INFO', 'int_overflow', `${big} giá trị vượt giới hạn INTEGER 64-bit, đã giữ nguyên chuỗi gốc`, col.name, big);
+    if (isNum) { // ngoại lai: robust z dựa trên median/MAD
+      const v = num.filter(x => !isNaN(x));
+      if (v.length >= 20) { const md = median(v); const mad = median(v.map(x => Math.abs(x - md))); if (mad > 0) { const k = v.filter(x => .6745 * Math.abs(x - md) / mad > 6).length; if (k) I('WARN', 'outlier', `${k} giá trị bất thường (robust z > 6)`, col.name, k); } }
+    }
+    // chuẩn hóa
+    let p = findParam(col.name);
+    if (!p && auto) {
+      const code = normAlias(col.name).replace(/\W+/g, '_').replace(/^_|_$/g, '').toUpperCase() || 'UNNAMED';
+      p = DB.params.find(x => x.code === code);
+      if (p) p.aliases.push(normAlias(col.name));
+      else { p = {code, name: col.name, unit: col.unit, min: null, max: null, type: isNum ? 'float' : 'text', aliases: [normAlias(col.name)]}; DB.params.push(p); nNew++; }
+    }
+    if (!p) unmapped.push(col.name);
+    let f = 1, o = 0, unit = col.unit;
+    if (p && p.unit && col.unit && p.unit !== col.unit) {
+      const k = DB.conv[col.unit + '>' + p.unit];
+      if (k) { [f, o] = k; unit = p.unit; } else I('WARN', 'unit', `Thiếu quy tắc đổi đơn vị ${col.unit} → ${p.unit}`, col.name);
+    } else if (p && p.unit) unit = p.unit;
+    const Q = new Uint8Array(nR); const keep = new Map(); let out = 0, firstOut = -1;
+    for (let i = 0; i < nR; i++) {
+      if (raw[i] === null) { Q[i] = 3; continue; }      // 3 = ô trống (không lưu)
+      if (isNaN(num[i])) { Q[i] = p && p.type === 'text' ? 0 : 2; keep.set(i, raw[i]); continue; }
+      if (Math.abs(num[i]) > 9007199254740992) keep.set(i, raw[i]); // > 2^53: giữ chuỗi gốc
+      num[i] = num[i] * f + o;
+      if (p && ((p.min != null && num[i] < p.min) || (p.max != null && num[i] > p.max))) { Q[i] = 1; out++; if (firstOut < 0) firstOut = i; }
+    }
+    if (out) I('WARN', 'out_of_range', `${out} giá trị ngoài ngưỡng [${p.min ?? '–'}, ${p.max ?? '–'}] ${p.unit || ''} (dòng đầu: ${firstOut + 1})`, col.name, out);
+    // lưu (bảng dài, nối nhiều file vào cùng lần thử)
+    const key = p ? p.code : col.name;
+    const idx = []; for (let i = 0; i < nR; i++) if (Q[i] !== 3) idx.push(i);
+    nVals += idx.length;
+    const ser = S.series[key] || (S.series[key] = {unit, t: [], v: [], q: [], raw: new Map(), file: [], row: []});
+    const base = ser.t.length;
+    idx.forEach((i, j) => { ser.t.push(T[i]); ser.v.push(num[i]); ser.q.push(Q[i]); ser.file.push(name); ser.row.push(i + 1); if (keep.has(i)) ser.raw.set(base + j, keep.get(i)); });
+  }
+  if (unmapped.length) I('INFO', 'unmapped', `${unmapped.length} cột chưa ánh xạ: ${unmapped.slice(0, 15).join(', ')}${unmapped.length > 15 ? ' ...' : ''}`, null, unmapped.length);
+  let tmin = Infinity, tmax = -Infinity; for (const t of T) if (!isNaN(t)) { if (t < tmin) tmin = t; if (t > tmax) tmax = t; }
+  S.start = Math.min(S.start, tmin); S.end = Math.max(S.end, tmax);
+  const F = {id: DB.files.length + 1, unmapped: unmapped.length, mapped: nC - (tc >= 0 ? 1 : 0) - unmapped.length, tcol: tc >= 0 ? cols[tc].name : null, name, session: sessCode, rows: nR, cols: nC, vals: nVals, meta: parsed.meta, issues, nNew, ms: performance.now() - t0, at: new Date()};
+  DB.files.push(F); S.files.push(F.id); if (hash) DB.hashes.add(hash);
+  audit('Nhập file', `${name} → ${sessCode}: ${nR.toLocaleString('vi-VN')} dòng x ${nC} cột, ${nVals.toLocaleString('vi-VN')} giá trị`);
+  return F;
+}
+
+// ---------- Dữ liệu mẫu ----------
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-12)) * Math.cos(2 * Math.PI * rnd());
+function sampleCSV(nRows, nCols, shift, start, sep) {
+  const pad = n => String(n).padStart(2, '0');
+  const head = ['Timestamp', 'Engine Temp [degF]', 'Oil Pressure (bar)', 'Speed [rpm]', 'Counter_ID', 'Status'];
+  for (let i = 0; i < nCols - 6; i++) head.push(`CH${String(i).padStart(3, '0')} [V]`);
+  const out = [head.join(sep)]; const t0 = start.getTime();
+  for (let r = 0; r < nRows; r++) {
+    const d = new Date(t0 + r * 1000);
+    const ts = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    const warm = 1 - Math.exp(-r / (nRows / 5));
+    const row = [ts, (120 + (60 + shift) * warm + gauss() * 2).toFixed(2), (3.2 + .8 * warm + shift / 60 + gauss() * .08).toFixed(3), (3000 + gauss() * 40).toFixed(0), (10n ** 20n + BigInt(r)).toString(), rnd() < .8 ? 'RUN' : 'IDLE'];
+    for (let i = 0; i < nCols - 6; i++) row.push((i % 10 + gauss()).toFixed(4));
+    if (r === Math.floor(nRows * .3)) row[1] = '999';
+    if (r === Math.floor(nRows * .4)) row[2] = '';
+    if (r === Math.floor(nRows * .5)) row[3] = 'ERR';
+    out.push(row.join(sep));
+    if (r === 50) out.push(row.join(sep));
+  }
+  return out.join('\n');
+}
+function seedDemo() {
+  const runs = [['RUN1', 0, new Date(2026, 0, 10, 8), ';'], ['RUN2', 4, new Date(2026, 2, 15, 9), '\t'], ['RUN3', 9, new Date(2026, 5, 1, 10), ',']];
+  runs.forEach(([code, shift, d, sep]) => ingest(`${code.toLowerCase()}_${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}.csv`, parseText(sampleCSV(1800, 26, shift, d, sep)), code, 'ENG-01', 'Thử nghiệm', true));
+  ingest('bao_duong_eng02.dat', parseText('# ENG-02 maintenance log\nTime Volt[V] Curr[mA] Oil_Press[psi]\n' + Array.from({length: 600}, (_, i) => `2026-04-02T07:${String(Math.floor(i / 60)).padStart(2, '0')}:${String(i % 60).padStart(2, '0')} ${(24 + gauss() * .2).toFixed(2)} ${(500 + gauss() * 10).toFixed(0)} ${(58 + gauss()).toFixed(1)}`).join('\n')), 'MT1', 'ENG-02', 'Bảo dưỡng', true);
+}
+
+// ---------- Hiển thị ----------
+function renderFlow() {
+  const nVals = DB.files.reduce((a, f) => a + f.vals, 0);
+  const nIss = DB.files.reduce((a, f) => a + f.issues.filter(i => i.level !== 'INFO').length, 0);
+  const items = [[DB.files.length, 'file log'], [DB.files.reduce((a, f) => a + f.rows, 0), 'dòng đã đọc'], [nIss, 'lỗi, cảnh báo', 1], [DB.params.length, 'thông số chuẩn'], [nVals, 'giá trị trong CSDL'], [DB.sessions.length, 'lần thử'], [new Set(DB.sessions.map(s => s.eq)).size, 'thiết bị']];
+  $('flow').innerHTML = items.map(([n, l, hot]) => `<div class="${hot ? 'hot' : ''}"><b>${n >= 1e6 ? (n / 1e6).toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' tr' : n >= 1e4 ? Math.round(n / 1e3) + 'k' : n}</b><span>${l}</span></div>`).join('');
+}
+const dt = t => isFinite(t) ? new Date(t).toLocaleString('vi-VN', {hour12: false}) : '–';
+function renderSessions() {
+  $('sessTbl').innerHTML = `<table class="stack"><thead><tr><th>Lần thử</th><th>Thiết bị</th><th>Loại</th><th>Bắt đầu</th><th>Kết thúc</th><th>File</th><th>Thông số</th></tr></thead><tbody>${DB.sessions.map(s => `<tr><td><b>${esc(s.code)}</b></td><td>${esc(s.eq)}</td><td>${esc(s.type)}</td><td>${dt(s.start)}</td><td>${dt(s.end)}</td><td class="n">${s.files.length}</td><td class="n">${Object.keys(s.series).length}</td></tr>`).join('')}</tbody></table>`;
+}
+function renderIssues() {
+  const sel = $('kFile'); const cur = sel.value;
+  sel.innerHTML = DB.files.map(f => `<option value="${f.id}">${esc(f.name)} (${esc(f.session)})</option>`).join('');
+  if (cur && DB.files.some(f => f.id == cur)) sel.value = cur; else sel.value = DB.files.at(-1)?.id;
+  const f = DB.files.find(x => x.id == sel.value); if (!f) { $('kOut').innerHTML = '<p>Chưa có file.</p>'; return; }
+  const ord = {ERROR: 0, WARN: 1, INFO: 2};
+  const c = l => f.issues.filter(i => i.level === l).length;
+  $('kOut').innerHTML = `<div class="kpis"><div><b class="big">${f.rows.toLocaleString('vi-VN')}</b><span>dòng x ${f.cols} cột</span></div><div><b class="big" style="color:var(--red)">${c('ERROR')}</b><span>lỗi</span></div><div><b class="big" style="color:var(--amber)">${c('WARN')}</b><span>cảnh báo</span></div><div><b class="big">${c('INFO')}</b><span>thông tin</span></div><div><b class="big">${Math.round(f.ms)} ms</b><span>thời gian xử lý</span></div></div>
+  <p class="note">Phân cách: ${esc(f.meta.sep ?? '–')}${f.meta.sheet ? ', sheet ' + esc(f.meta.sheet) : ''}. Thông số mới tạo: ${f.nNew}.</p>
+  <table class="stack"><thead><tr><th>Mức</th><th>Quy tắc</th><th>Cột</th><th>Số lượng</th><th>Mô tả</th></tr></thead><tbody>${[...f.issues].sort((a, b) => ord[a.level] - ord[b.level]).map(i => `<tr><td><span class="tag ${i.level}">${i.level}</span></td><td>${esc(i.rule)}</td><td>${esc(i.col ?? '')}</td><td class="n">${i.count.toLocaleString('vi-VN')}</td><td>${esc(i.msg)}</td></tr>`).join('') || '<tr><td colspan="5">Không phát hiện vấn đề.</td></tr>'}</tbody></table>`;
+}
+function allKeys(eq) { const k = new Set(); DB.sessions.filter(s => !eq || s.eq === eq).forEach(s => Object.keys(s.series).forEach(x => k.add(x))); return [...k].sort((a, b) => (a.startsWith('CH') - b.startsWith('CH')) || a.localeCompare(b)); }
+function fillSelect(sel, opts, keep) { const cur = sel.value; sel.innerHTML = opts.map(o => `<option value="${esc(o[0])}">${esc(o[1])}</option>`).join(''); if (opts.some(o => o[0] === cur)) sel.value = cur; else if (keep && opts.some(o => o[0] === keep)) sel.value = keep; }
+const qOn = new Set();
+function stats(ser, good) {
+  let n = 0, s = 0, ss = 0, mn = Infinity, mx = -Infinity;
+  for (let i = 0; i < ser.v.length; i++) { const v = ser.v[i], q = ser.q[i]; if (!isFinite(v) || q === 2 || (good && q !== 0)) continue; n++; s += v; ss += v * v; if (v < mn) mn = v; if (v > mx) mx = v; }
+  const mean = n ? s / n : NaN; const sd = n > 1 ? Math.sqrt(Math.max(0, (ss - n * mean * mean) / (n - 1))) : NaN;
+  return {n, min: n ? mn : NaN, max: n ? mx : NaN, mean, sd, bad: ser.q.filter(q => q === 1 || q === 2).length};
+}
+function renderQuery() {
+  const eqs = [...new Set(DB.sessions.map(s => s.eq))];
+  fillSelect($('qEq'), [['', 'Tất cả'], ...eqs.map(e => [e, e])]);
+  const eq = $('qEq').value;
+  const keys = allKeys(eq);
+  fillSelect($('qParam'), keys.map(k => [k, k]), 'ENGINE_TEMP');
+  const key = $('qParam').value; const good = $('qGood').value === '1';
+  const sess = DB.sessions.filter(s => (!eq || s.eq === eq) && s.series[key]);
+  if (!qOn.size || ![...qOn].some(c => sess.some(s => s.code === c))) sess.forEach(s => qOn.add(s.code));
+  $('qSess').innerHTML = sess.map(s => `<button class="${qOn.has(s.code) ? '' : 'alt'}" data-s="${esc(s.code)}" aria-pressed="${qOn.has(s.code)}">${esc(s.code)}</button>`).join('');
+  const on = sess.filter(s => qOn.has(s.code));
+  const st = on.map(s => ({s, r: stats(s.series[key], good)}));
+  const unit = on[0]?.series[key].unit || '';
+  const all = st.reduce((a, {r}) => ({n: a.n + r.n, min: Math.min(a.min, r.min), max: Math.max(a.max, r.max), bad: a.bad + r.bad}), {n: 0, min: Infinity, max: -Infinity, bad: 0});
+  const last = st.at(-1)?.r;
+  $('qKpi').innerHTML = [[fmt(last?.mean), `Trung bình lần mới nhất (${esc(unit)})`], [fmt(all.min), 'Min'], [fmt(all.max), 'Max'], [all.n.toLocaleString('vi-VN'), 'giá trị dùng để tính'], [all.bad.toLocaleString('vi-VN'), 'giá trị bị đánh dấu']].map(([b, l]) => `<div><b class="big">${b}</b><span>${l}</span></div>`).join('');
+  $('qStats').innerHTML = `<table class="stack"><thead><tr><th>Lần thử</th><th>Thiết bị</th><th>Đơn vị</th><th>N</th><th>Min</th><th>Max</th><th>Average</th><th>Std</th></tr></thead><tbody>${st.map(({s, r}) => `<tr><td><b>${esc(s.code)}</b></td><td>${esc(s.eq)}</td><td>${esc(s.series[key].unit ?? '')}</td><td class="n">${r.n.toLocaleString('vi-VN')}</td><td class="n">${fmt(r.min)}</td><td class="n">${fmt(r.max)}</td><td class="n">${fmt(r.mean)}</td><td class="n">${fmt(r.sd)}</td></tr>`).join('')}</tbody></table>`;
+  renderQuery.csv = ['session,equipment,parameter,unit,n,min,max,mean,std', ...st.map(({s, r}) => [s.code, s.eq, key, s.series[key].unit ?? '', r.n, r.min, r.max, r.mean, r.sd].join(','))].join('\n');
+  // bảng giá trị
+  const s0 = on[0];
+  if (s0) {
+    const ser = s0.series[key]; const n = Math.min(50, ser.v.length);
+    $('qRows').innerHTML = `<table class="stack"><thead><tr><th>Dòng</th><th>Thời gian</th><th>Giá trị chuẩn hóa</th><th>Chuỗi gốc</th><th>Chất lượng</th><th>File</th></tr></thead><tbody>${Array.from({length: n}, (_, i) => `<tr><td class="n">${ser.row[i]}</td><td>${dt(ser.t[i])}</td><td class="n">${isFinite(ser.v[i]) ? fmt(ser.v[i], 4) : '–'}</td><td>${esc(ser.raw.get(i) ?? '')}</td><td class="q${ser.q[i]}">${['Tốt', 'Ngoài ngưỡng', 'Lỗi'][ser.q[i]]}</td><td>${esc(ser.file[i])}</td></tr>`).join('')}</tbody></table>`;
+  } else $('qRows').innerHTML = '';
+  renderQuery.on = on; renderQuery.key = key; drawChart();
+}
+function drawChart() {
+  const svg = $('chart'); const on = renderQuery.on || []; const key = renderQuery.key; const good = $('qGood').value === '1';
+  const W = svg.clientWidth || 600, H = 300, L = 56, R = 12, T = 12, B = 30;
+  const lines = on.map(s => { const ser = s.series[key]; const pts = []; for (let i = 0; i < ser.v.length; i++) { const v = ser.v[i], q = ser.q[i]; if (isFinite(v) && q !== 2 && (!good || q === 0)) pts.push([(ser.t[i] - s.start) / 60000, v]); } return pts; });
+  const flat = lines.flat(); if (!flat.length) { svg.innerHTML = `<text x="${L}" y="40" fill="currentColor">Không có giá trị số cho thông số này.</text>`; return; }
+  let x1 = 0, x2 = Math.max(...flat.map(p => p[0])), y1 = Infinity, y2 = -Infinity; for (const p of flat) { if (p[1] < y1) y1 = p[1]; if (p[1] > y2) y2 = p[1]; }
+  if (y1 === y2) { y1 -= 1; y2 += 1; } const pad = (y2 - y1) * .05; y1 -= pad; y2 += pad; if (x2 === 0) x2 = 1;
+  const X = x => L + (x - x1) / (x2 - x1) * (W - L - R), Y = y => T + (1 - (y - y1) / (y2 - y1)) * (H - T - B);
+  const ticks = (a, b, n) => { const st = Math.pow(10, Math.floor(Math.log10((b - a) / n))); const m = [1, 2, 5, 10].find(k => (b - a) / (st * k) <= n) * st; const out = []; for (let v = Math.ceil(a / m) * m; v <= b; v += m) out.push(+v.toPrecision(10)); return out; };
+  const step = Math.max(1, Math.floor(flat.length / on.length / Math.max(200, W)));
+  let g = ticks(y1, y2, 5).map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" font-size="12" fill="var(--grey)">${fmt(v, 2)}</text>`).join('');
+  g += ticks(x1, x2, Math.max(2, Math.floor(W / 110))).map(v => `<text x="${X(v)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--grey)">${fmt(v, 1)} phút</text>`).join('');
+  g += lines.map((pts, k) => { const d = pts.filter((_, i) => i % step === 0).map(p => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' '); const last = k === lines.length - 1; const lp = pts.at(-1); return `<polyline points="${d}" fill="none" stroke="${last ? 'var(--red)' : 'var(--ink)'}" stroke-opacity="${last ? 1 : .35 + .5 * k / Math.max(1, lines.length - 1)}" stroke-width="${last ? 2 : 1.3}"/>` + (lp ? `<text x="${Math.min(X(lp[0]), W - R) - 4}" y="${Y(lp[1]) - 6}" text-anchor="end" font-size="13" font-weight="700" fill="${last ? 'var(--red)' : 'var(--ink)'}">${esc(on[k].code)}</text>` : ''); }).join('');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = g;
+}
+function renderCompare() {
+  fillSelect($('cParam'), allKeys().map(k => [k, k]), 'ENGINE_TEMP');
+  const key = $('cParam').value;
+  const rows = DB.sessions.filter(s => s.series[key]).sort((a, b) => a.start - b.start).map(s => ({s, r: stats(s.series[key], true)}));
+  if (!rows.length) { $('cOut').innerHTML = ''; return; }
+  const base = rows[0].r.mean; const mx = Math.max(...rows.map(x => Math.abs(x.r.mean))) || 1; const unit = rows[0].s.series[key].unit || '';
+  const lastD = rows.length > 1 ? (rows.at(-1).r.mean - base) / Math.abs(base) * 100 : 0;
+  $('cOut').innerHTML = `<p class="big" style="margin-bottom:6px">${rows.length > 1 ? (lastD >= 0 ? '+' : '') + lastD.toFixed(1) + '%' : '–'}</p><p class="sub">Trung bình ${esc(key)} của ${esc(rows.at(-1).s.code)} so với lần đầu ${esc(rows[0].s.code)} (chỉ tính giá trị tốt, đơn vị ${esc(unit)}).</p>
+  <div class="bars">${rows.map(({s, r}, i) => `<div><b>${esc(s.code)}</b><i class="${i === rows.length - 1 ? 'first' : ''}" style="width:${Math.abs(r.mean) / mx * 100}%"></i><span class="n">${fmt(r.mean, 2)} ${i ? `<small class="sub">(${r.mean - base >= 0 ? '+' : ''}${fmt(r.mean - base, 2)})</small>` : ''}</span></div>`).join('')}</div>
+  <div class="scroll"><table class="stack"><thead><tr><th>Lần thử</th><th>Thiết bị</th><th>Bắt đầu</th><th>Min</th><th>Max</th><th>Average</th><th>Std</th></tr></thead><tbody>${rows.map(({s, r}) => `<tr><td><b>${esc(s.code)}</b></td><td>${esc(s.eq)}</td><td>${dt(s.start)}</td><td class="n">${fmt(r.min)}</td><td class="n">${fmt(r.max)}</td><td class="n">${fmt(r.mean)}</td><td class="n">${fmt(r.sd)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function renderParams() {
+  $('pTbl').innerHTML = `<table class="stack"><thead><tr><th>Mã</th><th>Tên</th><th>Đơn vị chuẩn</th><th>Ngưỡng</th><th>Kiểu</th><th>Alias</th></tr></thead><tbody>${DB.params.map(p => `<tr><td><b>${esc(p.code)}</b></td><td>${esc(p.name ?? '')}</td><td>${esc(p.unit ?? '')}</td><td>${p.min ?? '–'} … ${p.max ?? '–'}</td><td>${p.type}</td><td>${esc(p.aliases.join(', '))}</td></tr>`).join('')}</tbody></table>`;
+  $('uTbl').innerHTML = `<table class="stack"><thead><tr><th>Từ</th><th>Sang</th><th>Công thức</th></tr></thead><tbody>${Object.entries(DB.conv).map(([k, [f, o]]) => { const [a, b] = k.split('>'); return `<tr><td>${a}</td><td>${b}</td><td>x × ${+f.toPrecision(6)}${o ? (o > 0 ? ' + ' : ' − ') + Math.abs(+o.toPrecision(6)) : ''}</td></tr>`; }).join('')}</tbody></table>`;
+}
+function renderAudit() { $('aTbl').innerHTML = `<table class="stack"><thead><tr><th>Thời điểm</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody>${DB.audit.map(a => `<tr><td>${dt(a.at)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table>`; }
+function renderFC() {
+  const fl = DB.files, lastF = fl.at(-1);
+  const cnt = l => fl.reduce((a, f) => a + f.issues.filter(i => i.level === l).length, 0);
+  const E = cnt('ERROR'), W = cnt('WARN');
+  const unm = fl.reduce((a, f) => a + f.unmapped, 0);
+  const vals = fl.reduce((a, f) => a + f.vals, 0);
+  const n = x => x >= 1e6 ? (x / 1e6).toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' tr' : x.toLocaleString('vi-VN');
+  const node = (h, b, v, sub, cls = '') => `<a href="#${h}" class="${cls}"><b>${b}</b><strong>${v}</strong><span>${sub}</span></a>`;
+  const ar = '<div class="ar"><i>→</i></div>';
+  $('fc').innerHTML = [
+    node('nhap', 'Log files', fl.length, 'CSV, TXT, DAT, XLSX'), ar,
+    node('nhap', 'Import, Parser', n(fl.reduce((a, f) => a + f.rows, 0)), 'dòng đã đọc, chống trùng SHA-256'), ar,
+    node('kiemtra', 'Kiểm tra', E + W, `${E} lỗi, ${W} cảnh báo`, E ? 'e' : W ? 'w' : ''), ar,
+    node('thongso', 'Chuẩn hóa', DB.params.length, `thông số chuẩn, ${unm} cột chưa ánh xạ`, unm ? 'w' : ''), ar,
+    `<div class="out">${node('tracuu', 'CSDL tập trung', n(vals), `giá trị, ${DB.sessions.length} lần thử`)}${node('tracuu', 'Tra cứu, thống kê', allKeys().length, 'thông số tra được')}${node('sosanh', 'So sánh, báo cáo', DB.sessions.length, 'lần thử so sánh được')}</div>`
+  ].join('');
+  const st = (cls, t) => `<span class="${cls}">${t}</span>`;
+  $('trk').innerHTML = `<table class="stack"><thead><tr><th>File</th><th>Lần thử</th><th>Import</th><th>Parser</th><th>Kiểm tra</th><th>Chuẩn hóa</th><th>Lưu CSDL</th></tr></thead><tbody>${[...fl].reverse().map(f => {
+    const e = f.issues.filter(i => i.level === 'ERROR').length, w = f.issues.filter(i => i.level === 'WARN').length;
+    return `<tr><td><b>${esc(f.name)}</b></td><td>${esc(f.session)}</td><td>${st('ok', '✓ ' + dt(f.at))}</td><td>${st('ok', `✓ ${f.rows.toLocaleString('vi-VN')} x ${f.cols}, phân cách ${esc(f.meta.sep ?? f.meta.sheet ?? '–')}`)}</td><td>${e ? st('err', `${e} lỗi, ${w} cảnh báo`) : w ? st('warn', `${w} cảnh báo`) : st('ok', '✓ không lỗi')}</td><td>${f.unmapped ? st('warn', `${f.mapped} cột, ${f.unmapped} chưa ánh xạ`) : st('ok', `✓ ${f.mapped} cột`)}</td><td>${st('ok', `✓ ${f.vals.toLocaleString('vi-VN')} giá trị`)}</td></tr>`;
+  }).join('')}</tbody></table>`;
+}
+const ROAD0 = [
+  ['Giai đoạn 1: hệ thống cốt lõi', [
+    ['Data Import: nhập nhiều file, chống nhập trùng', 'done'],
+    ['Data Parser: CSV, TXT, DAT, XLSX, tự nhận phân cách, đơn vị, cột thời gian', 'done'],
+    ['Data Validation: thiếu, trùng, không phải số, ngoài ngưỡng, ngoại lai, tràn 64-bit', 'done'],
+    ['Data Standardization: ánh xạ tên cột, đổi đơn vị, chuẩn hóa thời gian', 'done'],
+    ['Centralized Database: SQLite, PostgreSQL (bản Python)', 'done'],
+    ['Data Query & Retrieval: lọc theo thiết bị, lần thử, thông số, thời gian', 'done'],
+    ['Thống kê Min, Max, Average, Std', 'done'],
+    ['Xuất Excel, CSV', 'done'],
+    ['Nhật ký thao tác, sao lưu', 'done'],
+    ['Tài khoản, phân quyền (đã có bảng, chưa bắt đăng nhập)', 'part'],
+  ]],
+  ['Giai đoạn 2: thống kê, biểu đồ, báo cáo', [
+    ['Biểu đồ theo thời gian, chồng nhiều lần thử', 'done'],
+    ['So sánh lịch sử giữa các lần thử', 'done'],
+    ['Màn hình quản lý thông số và alias', 'done'],
+    ['REST API và web nhiều người dùng dùng chung CSDL', 'todo'],
+    ['Báo cáo kỹ thuật PDF theo mẫu', 'todo'],
+  ]],
+  ['Giai đoạn 3: phân tích nâng cao', [
+    ['Cảnh báo bất thường (hiện mới phát hiện khi nhập)', 'part'],
+    ['Phân tích xu hướng dài hạn', 'todo'],
+    ['Tích hợp MATLAB, Python qua API', 'todo'],
+    ['Parser cho log nhị phân đặc thù (cần file mẫu thật)', 'todo'],
+  ]],
+];
+const ROADKEY = 'etdms-road-v1';
+let road = {}; try { road = JSON.parse(localStorage.getItem(ROADKEY) || '{}'); } catch {}
+const LBL = {done: 'Xong', part: 'Đang làm', todo: 'Chưa làm'};
+function renderRoad() {
+  $('road').innerHTML = ROAD0.map(([ph, items], pi) => {
+    const sts = items.map(([t, s0], i) => road[pi + '.' + i] || s0);
+    const pct = Math.round(sts.reduce((a, s) => a + (s === 'done' ? 1 : s === 'part' ? .5 : 0), 0) / items.length * 100);
+    return `<h3>${ph}</h3><div class="ph"><i><i style="width:${pct}%"></i></i><b>${pct}%</b></div><table class="stack"><thead><tr><th>Hạng mục</th><th>Trạng thái</th></tr></thead><tbody>${items.map(([t], i) => `<tr><td>${esc(t)}</td><td><button class="st ${sts[i]}" data-k="${pi}.${i}">${LBL[sts[i]]}</button></td></tr>`).join('')}</tbody></table>`;
+  }).join('');
+}
+$('road').addEventListener('click', e => {
+  const b = e.target.closest('button[data-k]'); if (!b) return;
+  const order = ['done', 'part', 'todo']; const cur = [...b.classList].find(c => order.includes(c));
+  const nx = order[(order.indexOf(cur) + 1) % 3]; road[b.dataset.k] = nx;
+  try { localStorage.setItem(ROADKEY, JSON.stringify(road)); } catch {}
+  audit('Đổi tiến độ', `${b.closest('tr').cells[0].textContent}: ${LBL[nx]}`); renderRoad(); renderAudit();
+});
+$('bRoadReset').addEventListener('click', () => { road = {}; try { localStorage.removeItem(ROADKEY); } catch {} renderRoad(); });
+function renderAll() { renderFC(); renderRoad(); renderFlow(); renderSessions(); renderIssues(); renderQuery(); renderCompare(); renderParams(); renderAudit(); }
+
+// ---------- Nhập file ----------
+async function sha(buf) { try { const h = await crypto.subtle.digest('SHA-256', buf); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, '0')).join(''); } catch { return null; } }
+async function handleFiles(list) {
+  const out = [];
+  for (const file of list) {
+    try {
+      const buf = await file.arrayBuffer(); const h = await sha(buf);
+      if (h && DB.hashes.has(h)) { out.push(`<p><b>Bỏ qua</b> ${esc(file.name)}: file này đã được nhập (trùng SHA-256).</p>`); continue; }
+      const ext = file.name.split('.').pop().toLowerCase();
+      let parsed;
+      if (['xlsx', 'xls', 'xlsm'].includes(ext)) { if (!window.XLSX) throw new Error('Không tải được thư viện đọc Excel'); parsed = parseXlsx(buf); }
+      else { let text; try { text = new TextDecoder('utf-8', {fatal: true}).decode(buf); } catch { text = new TextDecoder('windows-1258').decode(buf); } parsed = parseText(text); }
+      const F = ingest(file.name, parsed, $('fSess').value.trim() || 'RUN', $('fEq').value.trim() || 'EQ', $('fType').value, $('fAuto').checked, h);
+      out.push(F.rejected ? `<p><b>Từ chối</b> ${esc(file.name)}: file rỗng.</p>` : `<p><b>Đã nhập</b> ${esc(file.name)}: ${F.rows.toLocaleString('vi-VN')} dòng x ${F.cols} cột, ${F.vals.toLocaleString('vi-VN')} giá trị, ${F.issues.filter(i => i.level !== 'INFO').length} lỗi/cảnh báo, ${Math.round(F.ms)} ms.</p>`);
+    } catch (e) { out.push(`<p><b>Lỗi</b> ${esc(file.name)}: ${esc(e.message)}</p>`); }
+  }
+  $('impOut').innerHTML = out.join(''); qOn.clear(); renderAll();
+}
+$('fFile').addEventListener('change', e => { handleFiles([...e.target.files]); e.target.value = ''; });
+const drop = $('drop');
+drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
+drop.addEventListener('dragleave', () => drop.classList.remove('over'));
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); handleFiles([...e.dataTransfer.files]); });
+$('bSample').addEventListener('click', () => {
+  const code = $('fSess').value.trim() || 'RUN4'; const n = DB.sessions.length;
+  const d = new Date(2026, 8 + n % 3, 5 + n, 8);
+  const F = ingest(`${code.toLowerCase()}_mau_${DB.files.length + 1}.csv`, parseText(sampleCSV(1800, 26, 6 + n * 2, d, ';')), code, $('fEq').value.trim() || 'ENG-01', $('fType').value, $('fAuto').checked);
+  $('impOut').innerHTML = `<p><b>Đã nhập</b> ${esc(F.name)} vào ${esc(code)}: ${F.rows.toLocaleString('vi-VN')} dòng x ${F.cols} cột, ${Math.round(F.ms)} ms. Xem ở mục Kiểm tra và So sánh.</p>`;
+  qOn.clear(); renderAll();
+});
+$('bBig').addEventListener('click', () => {
+  $('impOut').innerHTML = '<p>Đang sinh và xử lý 3,6 triệu giá trị, có thể mất 10 đến 30 giây trên điện thoại...</p>';
+  setTimeout(() => {
+    const t = performance.now(); const txt = sampleCSV(18000, 203, 12, new Date(2026, 11, 1, 8), ';'); const tg = performance.now() - t;
+    const F = ingest('tai_nang_203x18000.csv', parseText(txt), 'RUN_BIG', 'ENG-01', 'Thử nghiệm', $('fAuto').checked);
+    $('impOut').innerHTML = `<p><b>Đã nhập</b> ${esc(F.name)}: ${F.rows.toLocaleString('vi-VN')} dòng x ${F.cols} cột = ${F.vals.toLocaleString('vi-VN')} giá trị. Xử lý ${(F.ms / 1000).toFixed(1)} giây (chưa tính ${(tg / 1000).toFixed(1)} giây sinh file). Cột Counter_ID chứa số 10^20 vẫn giữ nguyên.</p>`;
+    qOn.clear(); renderAll();
+  }, 50);
+});
+$('kFile').addEventListener('change', renderIssues);
+['qParam', 'qEq', 'qGood'].forEach(id => $(id).addEventListener('change', () => { if (id !== 'qGood') qOn.clear(); renderQuery(); }));
+$('qSess').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const c = b.dataset.s; qOn.has(c) ? qOn.delete(c) : qOn.add(c); if (!qOn.size) qOn.add(c); renderQuery(); });
+$('cParam').addEventListener('change', renderCompare);
+$('bCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(renderQuery.csv || ''); toast('Đã sao chép, dán vào Excel được.'); } catch { toast('Trình duyệt không cho sao chép.'); } });
+$('bParam').addEventListener('click', () => {
+  const code = $('pCode').value.trim().toUpperCase().replace(/\W+/g, '_'); if (!code) { toast('Nhập mã thông số'); return; }
+  let p = DB.params.find(x => x.code === code); if (!p) { p = {code, name: code, unit: null, min: null, max: null, type: 'float', aliases: []}; DB.params.push(p); }
+  const u = normUnit($('pUnit').value); if (u) p.unit = u;
+  const mn = parseFloat($('pMin').value.replace(',', '.')), mx = parseFloat($('pMax').value.replace(',', '.'));
+  if (!isNaN(mn)) p.min = mn; if (!isNaN(mx)) p.max = mx;
+  const a = normAlias($('pAlias').value); if (a) { DB.params.forEach(x => x.aliases = x.aliases.filter(y => y !== a)); p.aliases.push(a); }
+  audit('Sửa thông số', `${code}: đơn vị ${p.unit ?? '–'}, ngưỡng ${p.min ?? '–'}…${p.max ?? '–'}${a ? ', alias "' + a + '"' : ''}`);
+  ['pCode', 'pAlias', 'pUnit', 'pMin', 'pMax'].forEach(id => $(id).value = '');
+  toast('Đã lưu. Áp dụng cho file nhập sau.'); renderAll();
+});
+
+// ---------- Điều hướng ----------
+const views = ['theodoi', 'nhap', 'kiemtra', 'tracuu', 'sosanh', 'thongso', 'nhatky'];
+function route() {
+  const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'theodoi';
+  document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('on', s.dataset.v === v));
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + v));
+  if (v === 'tracuu') drawChart();
+}
+addEventListener('hashchange', route);
+const ro = new ResizeObserver(drawChart); ro.observe($('chart'));
+
+seedDemo(); renderAll(); route();
+}
+</script>
+</body>
+</html>
