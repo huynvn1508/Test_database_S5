@@ -4,13 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ETDMS desktop</title>
-<meta name="claude:search" content="Chương trình quản lý cấu hình lắp ghép thành phần (động cơ lắp vào cụm, cụm lắp vào hệ) có lịch sử theo ngày, quét log theo số động cơ, quản lý dữ liệu thử nghiệm kỹ thuật: nhập file log CSV, TXT, DAT, XLSX, tự kiểm tra lỗi, chuẩn hóa tên thông số và đơn vị, rồi tra cứu, vẽ biểu đồ, thống kê Min Max Average Std và so sánh giữa các lần thử. Giao diện trắng đen với điểm nhấn đỏ, dạng cửa sổ ứng dụng desktop với thanh tiêu đề, thanh bên điều hướng và thanh trạng thái.">
+<meta name="claude:search" content="Xem trước hai bản phần mềm (một máy dùng SQLite; máy chủ PostgreSQL qua LAN với bản dự phòng mã hóa). Chương trình có tài khoản và phân quyền theo vai trò, quản lý cấu hình lắp ghép thành phần (động cơ lắp vào cụm, cụm lắp vào hệ) có lịch sử theo ngày, quét log theo số động cơ, quản lý dữ liệu thử nghiệm kỹ thuật: nhập file log CSV, TXT, DAT, XLSX, tự kiểm tra lỗi, chuẩn hóa tên thông số và đơn vị, rồi tra cứu, vẽ biểu đồ, thống kê Min Max Average Std và so sánh giữa các lần thử. Giao diện trắng đen với điểm nhấn đỏ, dạng cửa sổ ứng dụng desktop với thanh tiêu đề, thanh bên điều hướng và thanh trạng thái.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e0e0e);--ink:light-dark(#111,#f2f2f2);--grey:light-dark(#6b6b6b,#a3a3a3);--line:light-dark(#d9d9d9,#333);--soft:light-dark(#f3f3f3,#1a1a1a);--red:#e4002b;--amber:light-dark(#b06a00,#f0a73a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html,body{margin:0;height:100%}
 .app{height:100%;display:grid;grid-template-columns:220px minmax(0,1fr);grid-template-rows:40px minmax(0,1fr) 30px;background:var(--bg)}
 .titlebar{grid-column:1/-1;display:flex;align-items:center;gap:12px;padding:0 14px;background:#111;color:#f2f2f2;font-size:14px;user-select:none}
@@ -75,7 +76,14 @@ svg{display:block;width:100%}
 .anode.sel{border-color:var(--red);box-shadow:inset 0 -6px 0 var(--red)}
 .aar{font-size:24px;font-weight:800;color:var(--red);padding:0 4px}
 .apanel{border-top:3px solid var(--ink);margin-top:18px;padding-top:14px}
+input:disabled,select:disabled{opacity:.45;cursor:not-allowed}
 button:disabled{opacity:.35;cursor:not-allowed}
+.usr{display:flex;align-items:center;gap:8px;margin-left:18px}.usr select{min-height:30px;padding:2px 6px;font-size:14px;width:auto;background:#222;color:#f2f2f2;border:1px solid #555}
+.perm{color:var(--red);font-weight:600}
+.drop.off{opacity:.4;pointer-events:none}
+.edsel{width:auto;min-height:28px;padding:2px 8px;font:600 13px Archivo,system-ui,sans-serif;background:var(--red);color:#fff;border:0;margin-left:6px}
+.status .dbl{color:var(--ink);font-weight:600;padding-right:12px;border-right:1px solid var(--line)}.flowin{display:flex;gap:22px}
+:root[data-ed="2"] .titlebar{background:#0b1b2b}
 button.sm{min-height:36px;padding:4px 10px;font-size:14px;margin-left:6px}
 .tl div{display:grid;grid-template-columns:minmax(0,12em) minmax(0,1fr) minmax(0,12em);gap:10px;align-items:center;margin:6px 0}
 .tl div>i{position:relative;display:block;height:22px;background:var(--soft)}
@@ -91,7 +99,7 @@ pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size
 </head>
 <body>
 <div class="app">
-<div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><b>ETDMS</b><span class="tsub">Quản lý dữ liệu thử nghiệm</span><span class="tview" id="tview"></span></div>
+<div class="titlebar"><span class="dots"><i></i><i></i><i></i></span><b>ETDMS</b><span class="tsub">Quản lý dữ liệu thử nghiệm</span><select id="edSel" class="edsel" aria-label="Chọn bản phần mềm"><option value="1">Bản 1 · Một máy (SQLite)</option><option value="2">Bản 2 · Máy chủ (PostgreSQL + mã hóa)</option></select><span class="tview" id="tview"></span><span class="usr"><span id="uName"></span><select id="uSel" aria-label="Đăng nhập với tài khoản"></select></span></div>
 <aside class="side">
 <nav id="nav">
 <a href="#lapghep"><svg viewBox="0 0 20 20"><rect x="2.5" y="7" width="4" height="6"/><rect x="8" y="7" width="4" height="6"/><rect x="13.5" y="7" width="4" height="6"/></svg>Cấu hình lắp ghép</a>
@@ -101,6 +109,9 @@ pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size
 <a href="#tracuu"><svg viewBox="0 0 20 20"><path d="M3 16l5-6 4 3 5-8"/></svg>Tra cứu, biểu đồ</a>
 <a href="#sosanh"><svg viewBox="0 0 20 20"><path d="M4 16V9M10 16V4M16 16v-5"/></svg>So sánh lịch sử</a>
 <a href="#thongso"><svg viewBox="0 0 20 20"><path d="M3 5h14M3 10h14M3 15h9"/></svg>Thông số chuẩn</a>
+<a href="#taikhoan"><svg viewBox="0 0 20 20"><circle cx="10" cy="7" r="3.5"/><path d="M3.5 17c1-3.5 3.5-5 6.5-5s5.5 1.5 6.5 5"/></svg>Tài khoản</a>
+<a href="#saoluu"><svg viewBox="0 0 20 20"><path d="M4 4h9l3 3v9H4z"/><path d="M7 4v4h6V4M7 16v-5h6v5"/></svg>Sao lưu, phục hồi</a>
+<a href="#ketnoi"><svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="5"/><rect x="3" y="12" width="14" height="5"/><path d="M6 5.5h1M6 14.5h1"/></svg>Kết nối máy chủ</a>
 <a href="#nhatky"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7"/><path d="M10 6v4l3 2"/></svg>Nhật ký</a>
 </nav>
 <p class="snote">Dữ liệu xử lý trong trình duyệt, không gửi đi đâu, mất khi tải lại trang.</p>
@@ -122,6 +133,7 @@ pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size
 <div><label for="eParent">Lắp vào (để trống là tháo ra)</label><input id="eParent" placeholder="vd LK6" autocomplete="off" list="aList"></div>
 <div><label for="eDate">Từ ngày</label><input type="date" id="eDate"></div>
 </div>
+<p class="note perm" data-need="assembly">Cần quyền Engineer hoặc Admin để cập nhật lắp ghép.</p>
 <div class="row"><button id="bAsm">Cập nhật</button><span class="note" id="eMsg"></span></div>
 </details>
 </section>
@@ -138,6 +150,7 @@ pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size
 <div class="kpis" id="sKpi" style="margin-top:16px"></div>
 <h3>Danh sách file theo path</h3>
 <div class="scroll" id="sTbl"></div>
+<p class="note perm" data-need="scan">Tài khoản của bạn chỉ được xem. Cần quyền Engineer hoặc Admin để quét và Update.</p>
 <div class="row"><button class="red" id="bUpAll">Update tất cả</button></div>
 <h3>Báo cáo lỗi: file và path trong clipboard</h3>
 <div id="sErr"></div>
@@ -153,6 +166,7 @@ pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size
 <div><label for="fType">Loại</label><select id="fType"><option>Thử nghiệm</option><option>Vận hành</option><option>Bảo dưỡng</option></select></div>
 </div>
 <p><label style="display:inline;color:inherit"><input type="checkbox" id="fAuto" checked> Tự tạo thông số cho cột chưa ánh xạ</label></p>
+<p class="note perm" data-need="import">Tài khoản của bạn chỉ được xem. Cần quyền Engineer hoặc Admin để nhập file.</p>
 <div class="drop" id="drop">
 <p style="margin:0 auto 10px">Kéo thả file vào đây, hoặc</p>
 <input type="file" id="fFile" multiple accept=".csv,.txt,.tsv,.dat,.log,.xlsx,.xls" style="max-width:360px;margin:auto">
@@ -210,10 +224,70 @@ pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size
 <div><label for="pMin">Ngưỡng dưới</label><input id="pMin" inputmode="decimal"></div>
 <div><label for="pMax">Ngưỡng trên</label><input id="pMax" inputmode="decimal"></div>
 </div>
+<p class="note perm" data-need="params">Chỉ Admin được sửa thông số chuẩn, alias và đơn vị.</p>
 <div class="row"><button id="bParam">Lưu thông số</button></div>
 <div class="scroll" id="pTbl"></div>
 <h3>Quy tắc đổi đơn vị</h3>
 <div id="uTbl"></div>
+</section>
+ 
+<section data-v="taikhoan">
+<h2>Tài khoản và phân quyền</h2>
+<p class="note">Bản xem trước: chọn tài khoản ở góc phải thanh tiêu đề để thử từng vai trò, chưa có mật khẩu. Đăng nhập thật có mật khẩu nằm ở bản Python chạy với DB.</p>
+<h3>Quyền theo vai trò</h3>
+<div class="scroll" id="rTbl"></div>
+<h3>Danh sách tài khoản</h3>
+<div class="scroll" id="usTbl"></div>
+<div class="grid" style="margin-top:12px">
+<div><label for="nUser">Tài khoản mới</label><input id="nUser" autocomplete="off"></div>
+<div><label for="nName">Họ tên</label><input id="nName" autocomplete="off"></div>
+<div><label for="nRole">Vai trò</label><select id="nRole"><option value="viewer">Viewer</option><option value="engineer" selected>Engineer</option><option value="admin">Admin</option></select></div>
+</div>
+<div class="row"><button id="bUser">Thêm tài khoản</button></div>
+</section>
+ 
+<section data-v="saoluu">
+<h2 id="bkTitle">Sao lưu và phục hồi</h2>
+<div id="bk1">
+<p>Bản 1 lưu toàn bộ dữ liệu trong một file SQLite trên máy này. Sao lưu tạo bản sao của file đó vào thư mục sao lưu. Phục hồi đưa DB về đúng thời điểm sao lưu; trước khi ghi đè, chương trình tự giữ lại một bản DB hiện tại.</p>
+<div class="grid"><div><label for="bkDir">Thư mục sao lưu</label><input id="bkDir" value="D:\ETDMS\backup"></div></div>
+<div class="row"><button id="bBk1">Sao lưu ngay</button></div>
+<p class="note perm" data-need="backup">Chỉ Admin được sao lưu và phục hồi.</p>
+<div class="scroll" id="bk1Tbl"></div>
+<p class="note">File SQLite không mã hóa: ai mở được thư mục sao lưu đều đọc được. Cần bảo mật thì dùng Bản 2.</p>
+</div>
+<div id="bk2">
+<p>Bản 2 dùng DB trên máy chủ. Bản dự phòng được mã hóa AES-256 bằng khóa bạn đặt, rồi chép ra ổ cứng ngoài. Thiếu khóa thì không mở được, kể cả khi có file.</p>
+<div class="grid">
+<div><label for="bkDest">Ổ cứng dự phòng</label><input id="bkDest" value="E:\ETDMS_DUPHONG"></div>
+<div><label for="bkKey">Khóa mã hóa</label><input id="bkKey" type="password" autocomplete="new-password"></div>
+<div><label for="bkKey2">Nhập lại khóa</label><input id="bkKey2" type="password" autocomplete="new-password"></div>
+</div>
+<p><label style="display:inline;color:inherit"><input type="checkbox" id="bkPg" checked> pg_dump mã hóa (bản phục hồi chính về máy chủ)</label></p>
+<p><label style="display:inline;color:inherit"><input type="checkbox" id="bkSq" checked> SQLite mã hóa (mở xem trên máy khác khi không có máy chủ)</label></p>
+<div class="row"><button id="bBk2">Tạo bản dự phòng mã hóa</button><span class="note" id="bk2Msg"></span></div>
+<p class="note perm" data-need="backup">Chỉ Admin được sao lưu và phục hồi.</p>
+<div class="scroll" id="bk2Tbl"></div>
+<div id="bk2Act" style="margin-top:12px"></div>
+<p class="note">Giữ khóa ở nơi khác ổ cứng dự phòng. Mất khóa là không mở lại được. Nên phục hồi thử định kỳ lên một DB trống.</p>
+</div>
+</section>
+ 
+<section data-v="ketnoi">
+<h2>Kết nối máy chủ</h2>
+<p>Mỗi máy trạm cài phần mềm và kết nối tới cùng một DB PostgreSQL trên máy chủ trong mạng LAN. Người dùng không chạm được vào file DB, chỉ truy cập qua phần mềm với tài khoản của mình.</p>
+<div class="grid">
+<div><label for="cnHost">Máy chủ</label><input id="cnHost" value="192.168.1.10"></div>
+<div><label for="cnPort">Cổng</label><input id="cnPort" value="5432" inputmode="numeric"></div>
+<div><label for="cnDb">Tên DB</label><input id="cnDb" value="etdms"></div>
+<div><label for="cnUser">Tài khoản DB của phần mềm</label><input id="cnUser" value="etdms_app"></div>
+</div>
+<p><label style="display:inline;color:inherit"><input type="checkbox" id="cnSsl" checked> Mã hóa đường truyền (SSL)</label></p>
+<div class="row"><button id="bCn">Kiểm tra kết nối</button><span id="cnMsg"></span></div>
+<p class="note perm" data-need="users">Chỉ Admin được đổi cấu hình kết nối.</p>
+<h3>Máy trạm đang kết nối</h3>
+<div class="scroll" id="cnTbl"></div>
+<p class="note">Danh sách máy trạm là dữ liệu mẫu.</p>
 </section>
  
 <section data-v="nhatky">
@@ -222,7 +296,7 @@ pre{background:var(--soft);padding:10px;max-height:240px;overflow:auto;font-size
 </section>
  
 </div></main>
-<footer class="status" id="flow"></footer>
+<footer class="status"><span class="dbl" id="dbLbl"></span><span id="flow" class="flowin"></span></footer>
 </div>
 <div id="toast" role="status"></div>
  
@@ -243,7 +317,23 @@ const DB = {
   conv: {'degF>degC':[5/9,-32*5/9], 'K>degC':[1,-273.15], 'bar>kPa':[100,0], 'psi>kPa':[6.894757,0], 'MPa>kPa':[1000,0], 'mV>V':[0.001,0], 'mA>A':[0.001,0], 'kW>W':[1000,0]},
   sessions: [], files: [], audit: [], hashes: new Set(),
 };
-const audit = (action, detail) => DB.audit.unshift({at: new Date(), action, detail});
+// ---------- Tài khoản và phân quyền ----------
+// Quyền theo vai trò. engineer: chỉ thêm file (quét, Update, nhập) và cập nhật lắp ghép
+const ROLE_PERMS = {
+  viewer: [],
+  engineer: ['scan', 'import', 'assembly'],
+  admin: ['scan', 'import', 'assembly', 'params', 'rules', 'delete', 'users', 'backup', 'restore'],
+};
+const ROLE_LBL = {viewer: 'Viewer', engineer: 'Engineer', admin: 'Admin'};
+const USERS = [
+  {username: 'admin', name: 'Quản trị', role: 'admin'},
+  {username: 'kythuat1', name: 'Kỹ thuật 1', role: 'engineer'},
+  {username: 'xem1', name: 'Người xem 1', role: 'viewer'},
+];
+let CUR = USERS[0];
+const can = p => ROLE_PERMS[CUR.role].includes(p);
+const audit = (action, detail) => DB.audit.unshift({at: new Date(), user: CUR.username, action, detail});
+ 
  
 const normAlias = s => String(s).replace(/[\s_\-.]+/g, ' ').trim().toLowerCase();
 const normUnit = u => { if (!u) return null; u = u.trim().replace('°', 'deg').replace(/\s/g, ''); return ({degc:'degC', c:'degC', degf:'degF', f:'degF'})[u.toLowerCase()] || u; };
@@ -417,7 +507,7 @@ function renderFlow() {
 }
 const dt = t => isFinite(t) ? new Date(t).toLocaleString('vi-VN', {hour12: false}) : '–';
 function renderSessions() {
-  $('sessTbl').innerHTML = `<table class="stack"><thead><tr><th>Lần thử</th><th>Thiết bị</th><th>Loại</th><th>Bắt đầu</th><th>Kết thúc</th><th>File</th><th>Thông số</th></tr></thead><tbody>${DB.sessions.map(s => `<tr><td><b>${esc(s.code)}</b></td><td>${esc(s.eq)}</td><td>${esc(s.type)}</td><td>${dt(s.start)}</td><td>${dt(s.end)}</td><td class="n">${s.files.length}</td><td class="n">${Object.keys(s.series).length}</td></tr>`).join('')}</tbody></table>`;
+  $('sessTbl').innerHTML = `<table class="stack"><thead><tr><th>Lần thử</th><th>Thiết bị</th><th>Loại</th><th>Bắt đầu</th><th>Kết thúc</th><th>File</th><th>Thông số</th>${can('delete') ? '<th></th>' : ''}</tr></thead><tbody>${DB.sessions.map(s => `<tr><td><b>${esc(s.code)}</b></td><td>${esc(s.eq)}</td><td>${esc(s.type)}</td><td>${dt(s.start)}</td><td>${dt(s.end)}</td><td class="n">${s.files.length}</td><td class="n">${Object.keys(s.series).length}</td>${can('delete') ? `<td><button class="alt sm" data-del="${esc(s.code)}">Xóa</button></td>` : ''}</tr>`).join('')}</tbody></table>`;
 }
 function renderIssues() {
   const sel = $('kFile'); const cur = sel.value;
@@ -514,7 +604,7 @@ function renderParams() {
   $('pTbl').innerHTML = `<table class="stack"><thead><tr><th>Mã</th><th>Tên</th><th>Đơn vị chuẩn</th><th>Ngưỡng</th><th>Kiểu</th><th>Alias</th></tr></thead><tbody>${DB.params.map(p => `<tr><td><b>${esc(p.code)}</b></td><td>${esc(p.name ?? '')}</td><td>${esc(p.unit ?? '')}</td><td>${p.min ?? '–'} … ${p.max ?? '–'}</td><td>${p.type}</td><td>${esc(p.aliases.join(', '))}</td></tr>`).join('')}</tbody></table>`;
   $('uTbl').innerHTML = `<table class="stack"><thead><tr><th>Từ</th><th>Sang</th><th>Công thức</th></tr></thead><tbody>${Object.entries(DB.conv).map(([k, [f, o]]) => { const [a, b] = k.split('>'); return `<tr><td>${a}</td><td>${b}</td><td>x × ${+f.toPrecision(6)}${o ? (o > 0 ? ' + ' : ' − ') + Math.abs(+o.toPrecision(6)) : ''}</td></tr>`; }).join('')}</tbody></table>`;
 }
-function renderAudit() { $('aTbl').innerHTML = `<table class="stack"><thead><tr><th>Thời điểm</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody>${DB.audit.map(a => `<tr><td>${dt(a.at)}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table>`; }
+function renderAudit() { $('aTbl').innerHTML = `<table class="stack"><thead><tr><th>Thời điểm</th><th>Người dùng</th><th>Thao tác</th><th>Chi tiết</th></tr></thead><tbody>${DB.audit.map(a => `<tr><td>${dt(a.at)}</td><td>${esc(a.user ?? '')}</td><td>${esc(a.action)}</td><td>${esc(a.detail)}</td></tr>`).join('')}</tbody></table>`; }
 function renderAll() { if (typeof renderAsm === 'function') renderAsm(); renderFlow(); renderSessions(); renderIssues(); renderQuery(); renderCompare(); renderParams(); renderAudit(); }
  
 // ---------- Nhập file ----------
@@ -539,7 +629,7 @@ $('fFile').addEventListener('change', e => { handleFiles([...e.target.files]); e
 const drop = $('drop');
 drop.addEventListener('dragover', e => { e.preventDefault(); drop.classList.add('over'); });
 drop.addEventListener('dragleave', () => drop.classList.remove('over'));
-drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); handleFiles([...e.dataTransfer.files]); });
+drop.addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('over'); if (!can('import')) return; handleFiles([...e.dataTransfer.files]); });
 $('bSample').addEventListener('click', () => {
   const code = $('fSess').value.trim() || 'RUN4'; const n = DB.sessions.length;
   const d = new Date(2026, 8 + n % 3, 5 + n, 8);
@@ -564,6 +654,7 @@ $('cEq').addEventListener('change', renderCompare);
 const ro2 = new ResizeObserver(() => drawTrend()); ro2.observe($('cChart'));
 $('bCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(renderQuery.csv || ''); toast('Đã sao chép, dán vào Excel được.'); } catch { toast('Trình duyệt không cho sao chép.'); } });
 $('bParam').addEventListener('click', () => {
+  if (!can('params')) return;
   const code = $('pCode').value.trim().toUpperCase().replace(/\W+/g, '_'); if (!code) { toast('Nhập mã thông số'); return; }
   let p = DB.params.find(x => x.code === code); if (!p) { p = {code, name: code, unit: null, min: null, max: null, type: 'float', aliases: []}; DB.params.push(p); }
   const u = normUnit($('pUnit').value); if (u) p.unit = u;
@@ -576,7 +667,7 @@ $('bParam').addEventListener('click', () => {
 });
  
 // ---------- Điều hướng ----------
-const views = ['lapghep', 'quet', 'nhap', 'kiemtra', 'tracuu', 'sosanh', 'thongso', 'nhatky'];
+const views = ['saoluu', 'ketnoi', 'taikhoan', 'lapghep', 'quet', 'nhap', 'kiemtra', 'tracuu', 'sosanh', 'thongso', 'nhatky'];
 function route() {
   const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'lapghep';
   document.querySelectorAll('section[data-v]').forEach(s => s.classList.toggle('on', s.dataset.v === v));
@@ -602,7 +693,7 @@ const RULES = [
 ];
 const ruleOn = Object.fromEntries(RULES.map(r => [r[0], r[2]]));
 $('sRules').innerHTML = RULES.map(([k, t]) => `<p><label style="display:inline;color:inherit"><input type="checkbox" id="rule_${k}" ${ruleOn[k] ? 'checked' : ''}> ${t}</label></p>`).join('');
-RULES.forEach(([k]) => $('rule_' + k).addEventListener('change', e => ruleOn[k] = e.target.checked));
+RULES.forEach(([k]) => $('rule_' + k).addEventListener('change', e => { if (can('rules')) ruleOn[k] = e.target.checked; }));
 const CLIP = []; let scanRows = [], scanEng = '', scanMeta = null;
 const extOf = n => n.includes('.') ? n.split('.').pop().toLowerCase() : '';
 const stem = n => n.replace(/^.*\//, '').replace(/\.[^.]+$/, '');
@@ -693,21 +784,21 @@ function renderScan() {
     if (r.status === 'exists') return `<td>${esc(r.tag ?? '–')}</td><td>–</td><td>Đã có trong DB</td><td>Có</td><td></td>`;
     if (r.status === 'fail') return `<td>–</td><td>–</td><td><span class="q2">Không đạt: ${esc(r.fail.join('; '))}</span></td><td>Chưa</td><td>Path vào clipboard</td>`;
     if (r.status === 'saved') return `<td><b>${esc(r.tag)}</b></td><td>${chain(r)}</td><td>Đạt</td><td>Có</td><td>Đã lưu ${r.vals.toLocaleString('vi-VN')} giá trị</td>`;
-    return `<td><select data-i="${i}" class="tagsel" aria-label="Tag động cơ">${r.conflict ? '<option value="">Chọn tag</option>' : ''}${r.cands.map(x => `<option ${x === r.tag ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>${r.conflict ? `<br><span class="q1">Xung đột tag: path hoặc đầu file có ${r.cands.map(esc).join(', ')}</span>` : ''}</td><td>${chain(r)}</td><td>Đạt</td><td>Chưa</td><td><button class="sm" data-up="${i}" ${r.tag ? '' : 'disabled'}>Update</button></td>`;
+    return `<td><select data-i="${i}" class="tagsel" aria-label="Tag động cơ" ${can('scan') ? '' : 'disabled'}>${r.conflict ? '<option value="">Chọn tag</option>' : ''}${r.cands.map(x => `<option ${x === r.tag ? 'selected' : ''}>${esc(x)}</option>`).join('')}</select>${r.conflict ? `<br><span class="q1">Xung đột tag: path hoặc đầu file có ${r.cands.map(esc).join(', ')}</span>` : ''}</td><td>${chain(r)}</td><td>Đạt</td><td>Chưa</td><td><button class="sm" data-up="${i}" ${r.tag && can('scan') ? '' : 'disabled'}>Update</button></td>`;
   };
   $('sTbl').innerHTML = scanRows.length ? `<table class="stack"><thead><tr><th>Path</th><th>Tag động cơ</th><th>Cấu hình lúc thử</th><th>Kiểm tra điều kiện</th><th>Có trong DB</th><th>Thao tác</th></tr></thead><tbody>${scanRows.map((r, i) => `<tr><td><code>${esc(r.path)}</code></td>${cell(r, i)}</tr>`).join('')}</tbody></table>` : '<p>Không có file nào khớp đúng số động cơ.</p>';
-  $('bUpAll').disabled = !scanRows.some(r => r.status === 'pending' && r.tag);
+  $('bUpAll').disabled = !can('scan') || !scanRows.some(r => r.status === 'pending' && r.tag);
   $('bUpAll').textContent = `Update tất cả (${scanRows.filter(r => r.status === 'pending' && r.tag).length})`;
   renderClip();
 }
 $('sTbl').addEventListener('change', e => { const s = e.target.closest('.tagsel'); if (!s) return; scanRows[+s.dataset.i].tag = s.value; renderScan(); });
-$('sTbl').addEventListener('click', e => { const b = e.target.closest('button[data-up]'); if (!b) return; if (updateRow(+b.dataset.up)) afterUpdate(); else renderScan(); });
+$('sTbl').addEventListener('click', e => { const b = e.target.closest('button[data-up]'); if (!b || !can('scan')) return; if (updateRow(+b.dataset.up)) afterUpdate(); else renderScan(); });
 $('bUpAll').addEventListener('click', () => { let n = 0; scanRows.forEach((r, i) => { if (r.status === 'pending' && r.tag && updateRow(i)) n++; }); toast(`Đã lưu ${n} file.`); afterUpdate(); });
 function renderClip() {
   $('sErr').innerHTML = CLIP.length ? `<table class="stack"><thead><tr><th>File</th><th>Path</th><th>Lý do</th></tr></thead><tbody>${CLIP.map(c => `<tr><td><b>${esc(c.path.replace(/^.*\//, ''))}</b></td><td><code>${esc(c.path)}</code></td><td>${esc(c.reason)}</td></tr>`).join('')}</tbody></table>` : '<p class="note">Chưa có file lỗi.</p>';
 }
 $('sDir').addEventListener('change', e => { const fs = [...e.target.files]; runScan(fs.map(f => ({path: f.webkitRelativePath || f.name, file: f})), $('sEng').value); e.target.value = ''; });
-$('bScanSample').addEventListener('click', () => runScan(sampleFolder(), $('sEng').value));
+$('bScanSample').addEventListener('click', () => can('scan') && runScan(sampleFolder(), $('sEng').value));
 $('bCopyErr').addEventListener('click', async () => { try { await navigator.clipboard.writeText(CLIP.map(c => `${c.path}\t${c.reason}`).join('\n')); toast(`Đã sao chép ${CLIP.length} path lỗi.`); } catch { toast('Trình duyệt không cho sao chép.'); } });
 $('bClrErr').addEventListener('click', () => { CLIP.length = 0; renderClip(); });
 let SAMPLE = null;
@@ -783,7 +874,7 @@ function renderPanel(c) {
   const rows = key ? sess.filter(s => s.series[key]).map(s => ({s, r: stats(s.series[key], true)})) : [];
   $('aPanel').innerHTML = `<div class="apanel">
   <h2>${esc(c)}</h2>
-  <p>${p ? `Đang lắp vào <b>${esc(p)}</b> từ ${dshort(pl.from)}.` : 'Hiện không lắp vào thành phần nào.'} ${kids.length ? `Đang chứa: <b>${kids.map(esc).join(', ')}</b>.` : ''} <button class="alt sm" id="aMove">Lắp hoặc chuyển ${esc(c)}</button></p>
+  <p>${p ? `Đang lắp vào <b>${esc(p)}</b> từ ${dshort(pl.from)}.` : 'Hiện không lắp vào thành phần nào.'} ${kids.length ? `Đang chứa: <b>${kids.map(esc).join(', ')}</b>.` : ''} ${can('assembly') ? '' : '<!--'}<button class="alt sm" id="aMove">Lắp hoặc chuyển ${esc(c)}</button>${can('assembly') ? '' : '-->'}</p>
   <h3>Lịch sử lắp ghép</h3>
   <div class="tl">${hist.map(l => { const me = l.child === c; return `<div><span>${me ? `Lắp vào <b>${esc(l.parent)}</b>` : `<b>${esc(l.child)}</b> lắp vào`}</span><i><i class="${l.to == null ? 'open' : ''}" style="left:${pos(l.from)}%;width:${Math.max(.8, pos(l.to ?? now) - pos(l.from))}%"></i>${sess.map(s => `<em style="left:${pos(s.start)}%" title="${esc(s.code)}"></em>`).join('')}</i><span class="note">${dshort(l.from)} → ${dshort(l.to)}</span></div>`; }).join('') || '<p class="note">Chưa có lịch sử lắp ghép.</p>'}</div>
   <p class="note">Thanh đỏ là đang lắp. Vạch nhỏ là thời điểm các lần thử.</p>
@@ -804,6 +895,7 @@ $('aPanel').addEventListener('click', e => {
 });
 ['aCode', 'aDate'].forEach(id => $(id).addEventListener('input', () => { aSel = null; renderAsm(); }));
 $('bAsm').addEventListener('click', () => {
+  if (!can('assembly')) return;
   const c = $('eChild').value.trim().toUpperCase(), p = $('eParent').value.trim().toUpperCase(), ds = $('eDate').value;
   const msg = m => { $('eMsg').textContent = m; };
   if (!c || !ds) return msg('Cần nhập thành phần và ngày.');
@@ -821,7 +913,158 @@ $('bAsm').addEventListener('click', () => {
   $('aCode').value = c; aSel = c; renderAsm(); renderAudit();
 });
  
-renderAll(); route();
+// ---------- Áp quyền lên giao diện ----------
+const PERM_EL = {scan: ['sDir', 'bScanSample', 'bUpAll'], import: ['fFile', 'bSample', 'bBig'], assembly: ['bAsm', 'eChild', 'eParent', 'eDate'], params: ['bParam', 'pCode', 'pAlias', 'pUnit', 'pMin', 'pMax']};
+function applyRole() {
+  for (const [p, ids] of Object.entries(PERM_EL)) ids.forEach(id => { const e = $(id); if (e) e.disabled = !can(p); });
+  RULES.forEach(([k]) => { const e = $('rule_' + k); if (e) e.disabled = !can('rules'); });
+  document.querySelectorAll('[data-need]').forEach(e => { const ok = can(e.dataset.need); e.hidden = ok; });
+  document.querySelector('nav a[href="#taikhoan"]').hidden = !can('users');
+  $('drop').classList.toggle('off', !can('import'));
+  $('uName').textContent = `${CUR.name} · ${ROLE_LBL[CUR.role]}`;
+  if (location.hash === '#taikhoan' && !can('users')) location.hash = '#lapghep';
+}
+function renderUsers() {
+  $('uSel').innerHTML = USERS.map(u => `<option value="${esc(u.username)}" ${u === CUR ? 'selected' : ''}>${esc(u.username)} (${ROLE_LBL[u.role]})</option>`).join('');
+  $('usTbl').innerHTML = `<table class="stack"><thead><tr><th>Tài khoản</th><th>Họ tên</th><th>Vai trò</th><th></th></tr></thead><tbody>${USERS.map((u, i) => `<tr><td><b>${esc(u.username)}</b></td><td>${esc(u.name)}</td><td><select data-ui="${i}" ${u === CUR ? 'disabled' : ''}>${Object.keys(ROLE_PERMS).map(r => `<option value="${r}" ${r === u.role ? 'selected' : ''}>${ROLE_LBL[r]}</option>`).join('')}</select></td><td>${u === CUR ? '<span class="note">Đang dùng</span>' : `<button class="alt sm" data-ud="${i}">Xóa</button>`}</td></tr>`).join('')}</tbody></table>`;
+  $('rTbl').innerHTML = `<table class="stack"><thead><tr><th>Quyền</th>${Object.keys(ROLE_PERMS).map(r => `<th>${ROLE_LBL[r]}</th>`).join('')}</tr></thead><tbody>${[['Xem, tra cứu, biểu đồ, sao chép bảng', null], ['Quét động cơ, Update vào DB, nhập file', 'scan'], ['Cập nhật lắp ghép', 'assembly'], ['Sửa thông số chuẩn, alias, điều kiện kiểm tra', 'params'], ['Xóa lần thử', 'delete'], ['Quản lý tài khoản, kết nối máy chủ', 'users'], ['Sao lưu, phục hồi', 'backup']].map(([t, p]) => `<tr><td>${t}</td>${Object.keys(ROLE_PERMS).map(r => `<td>${!p || ROLE_PERMS[r].includes(p) ? '✓' : '–'}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+$('uSel').addEventListener('change', e => { CUR = USERS.find(u => u.username === e.target.value); audit('Đăng nhập', `${CUR.username} (${ROLE_LBL[CUR.role]})`); renderUsers(); applyRole(); renderAll(); applyEdition(); });
+$('usTbl').addEventListener('change', e => { const s = e.target.closest('select[data-ui]'); if (!s || !can('users')) return; const u = USERS[+s.dataset.ui]; u.role = s.value; audit('Đổi vai trò', `${u.username} → ${ROLE_LBL[u.role]}`); renderUsers(); renderAudit(); });
+$('usTbl').addEventListener('click', e => { const b = e.target.closest('button[data-ud]'); if (!b || !can('users')) return; const u = USERS.splice(+b.dataset.ud, 1)[0]; audit('Xóa tài khoản', u.username); renderUsers(); renderAudit(); });
+$('bUser').addEventListener('click', () => {
+  if (!can('users')) return;
+  const un = $('nUser').value.trim().toLowerCase(); if (!un) { toast('Nhập tên tài khoản'); return; }
+  if (USERS.some(u => u.username === un)) { toast('Tài khoản đã có'); return; }
+  USERS.push({username: un, name: $('nName').value.trim() || un, role: $('nRole').value});
+  audit('Thêm tài khoản', `${un} (${ROLE_LBL[$('nRole').value]})`); $('nUser').value = ''; $('nName').value = ''; renderUsers(); renderAudit();
+});
+$('sessTbl').addEventListener('click', e => {
+  const b = e.target.closest('button[data-del]'); if (!b || !can('delete')) return;
+  const code = b.dataset.del;
+  if (b.dataset.confirm !== '1') { b.dataset.confirm = '1'; b.textContent = 'Bấm lần nữa để xóa'; return; }
+  const S = DB.sessions.find(s => s.code === code); if (!S) return;
+  DB.files.filter(f => f.session === code).forEach(f => f.hash && DB.hashes.delete(f.hash));
+  DB.files = DB.files.filter(f => f.session !== code); DB.sessions = DB.sessions.filter(s => s !== S);
+  audit('Xóa lần thử', `${code} (${S.eq})`); toast(`Đã xóa ${code}. Quét lại để nhập lại nếu cần.`); qOn.clear(); renderAll();
+});
+ 
+// ---------- Hai bản phần mềm ----------
+let EDITION = '1';
+try { EDITION = localStorage.getItem('etdms-edition') || '1'; } catch {}
+const ED = {
+  '1': {name: 'Bản 1 · Một máy', db: 'SQLite: D:\\ETDMS\\etdms.db (máy này)'},
+  '2': {name: 'Bản 2 · Máy chủ', db: 'PostgreSQL: 192.168.1.10:5432/etdms (LAN, SSL)'},
+};
+const BK1 = [], BK2 = [];
+// Ảnh chụp toàn bộ DB (dùng cho sao lưu, phục hồi)
+function snapshot() {
+  return {params: DB.params, sessions: DB.sessions.map(s => ({...s, series: Object.fromEntries(Object.entries(s.series).map(([k, v]) => [k, {...v, raw: [...v.raw]}]))})),
+    files: DB.files, hashes: [...DB.hashes], links: ASM.links, comps: [...ASM.comps]};
+}
+function applySnapshot(sn) {
+  sn = structuredClone(sn);
+  DB.params.splice(0, DB.params.length, ...sn.params);
+  DB.sessions = sn.sessions.map(s => ({...s, series: Object.fromEntries(Object.entries(s.series).map(([k, v]) => [k, {...v, raw: new Map(v.raw)}]))}));
+  DB.files = sn.files; DB.hashes = new Set(sn.hashes);
+  ASM.links.splice(0, ASM.links.length, ...sn.links.map(l => ({...l}))); ASM.comps = new Set(sn.comps);
+  qOn.clear(); renderAll();
+}
+const sizeOf = sn => { const n = sn.sessions.reduce((a, s) => a + Object.values(s.series).reduce((b, x) => b + x.v.length, 0), 0); return n * 40 + 200000; };
+const mb = b => (b / 1048576).toLocaleString('vi-VN', {maximumFractionDigits: 1}) + ' MB';
+const tsName = d => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}`;
+function renderBk() {
+  $('bk1').hidden = EDITION !== '1'; $('bk2').hidden = EDITION !== '2';
+  $('bkTitle').textContent = EDITION === '1' ? 'Sao lưu và phục hồi' : 'Sao lưu mã hóa và phục hồi';
+  const ok = can('backup');
+  ['bBk1', 'bBk2', 'bkDir', 'bkDest', 'bkKey', 'bkKey2', 'bkPg', 'bkSq'].forEach(id => $(id).disabled = !ok);
+  $('bk1Tbl').innerHTML = BK1.length ? `<table class="stack"><thead><tr><th>Thời điểm</th><th>File</th><th>Dung lượng</th><th>Nội dung</th><th></th></tr></thead><tbody>${BK1.map((b, i) => `<tr><td>${dt(b.at)}</td><td><code>${esc(b.name)}</code></td><td>${mb(b.size)}</td><td>${b.snap.sessions.length} lần thử, ${b.snap.files.length} file</td><td>${b.auto ? '<span class="note">Bản an toàn</span> ' : ''}<button class="alt sm" data-r1="${i}" ${ok ? '' : 'disabled'}>Phục hồi</button></td></tr>`).join('')}</tbody></table>` : '<p class="note">Chưa có bản sao lưu.</p>';
+  $('bk2Tbl').innerHTML = BK2.length ? `<table class="stack"><thead><tr><th>Thời điểm</th><th>Loại</th><th>File trên ổ dự phòng</th><th>Dung lượng</th><th></th></tr></thead><tbody>${BK2.map((b, i) => `<tr><td>${dt(b.at)}</td><td>${b.kind === 'pg' ? 'pg_dump mã hóa' : 'SQLite mã hóa'}</td><td><code>${esc(b.name)}</code></td><td>${mb(b.size)}</td><td><button class="alt sm" data-r2="${i}" ${ok ? '' : 'disabled'}>${b.kind === 'pg' ? 'Phục hồi về máy chủ' : 'Mở xem offline'}</button></td></tr>`).join('')}</tbody></table>` : '<p class="note">Chưa có bản dự phòng.</p>';
+}
+$('bBk1').addEventListener('click', () => {
+  if (!can('backup')) return;
+  const at = new Date(), snap = structuredClone(snapshot());
+  BK1.unshift({at, name: `${$('bkDir').value.replace(/[\\/]$/, '')}\\etdms_${tsName(at)}.db`, size: sizeOf(snap), snap});
+  audit('Sao lưu', BK1[0].name); toast('Đã sao lưu.'); renderBk(); renderAudit();
+});
+$('bk1Tbl').addEventListener('click', e => {
+  const b = e.target.closest('button[data-r1]'); if (!b || !can('restore')) return;
+  if (b.dataset.c !== '1') { b.dataset.c = '1'; b.textContent = 'Bấm lần nữa để ghi đè DB'; b.classList.add('red'); return; }
+  const src = BK1[+b.dataset.r1]; const at = new Date(), cur = structuredClone(snapshot());
+  BK1.unshift({at, name: `${$('bkDir').value.replace(/[\\/]$/, '')}\\etdms_truoc_phuc_hoi_${tsName(at)}.db`, size: sizeOf(cur), snap: cur, auto: true});
+  applySnapshot(src.snap);
+  audit('Phục hồi', `Từ ${src.name}. Đã giữ bản an toàn trước phục hồi.`);
+  toast('Đã phục hồi. Quét lại các file nhập sau thời điểm sao lưu.'); renderBk(); renderAudit();
+});
+// Mã hóa thật bằng WebCrypto: PBKDF2-SHA256 (200.000 vòng) -> AES-256-GCM
+async function keyFrom(pass, salt) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({name: 'PBKDF2', salt, iterations: 200000, hash: 'SHA-256'}, base, {name: 'AES-GCM', length: 256}, false, ['encrypt', 'decrypt']);
+}
+async function encryptSnap(snap, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const data = new TextEncoder().encode(JSON.stringify(snap));
+  const ct = await crypto.subtle.encrypt({name: 'AES-GCM', iv}, await keyFrom(pass, salt), data);
+  return {salt, iv, ct};
+}
+async function decryptSnap(b, pass) {
+  const pt = await crypto.subtle.decrypt({name: 'AES-GCM', iv: b.iv}, await keyFrom(pass, b.salt), b.ct);
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+$('bBk2').addEventListener('click', async () => {
+  if (!can('backup')) return;
+  const k = $('bkKey').value, msg = t => $('bk2Msg').textContent = t;
+  if (k.length < 8) return msg('Khóa tối thiểu 8 ký tự.');
+  if (k !== $('bkKey2').value) return msg('Hai lần nhập khóa không khớp.');
+  if (!$('bkPg').checked && !$('bkSq').checked) return msg('Chọn ít nhất một loại.');
+  if (!crypto.subtle) return msg('Trình duyệt không hỗ trợ mã hóa (cần mở qua https hoặc localhost).');
+  msg('Đang mã hóa...');
+  const at = new Date(), snap = snapshot(), dest = $('bkDest').value.replace(/[\\/]$/, '');
+  for (const kind of ['pg', 'sq'].filter(x => $(x === 'pg' ? 'bkPg' : 'bkSq').checked)) {
+    const enc = await encryptSnap(snap, k);
+    BK2.unshift({at, kind, name: `${dest}\\etdms_${tsName(at)}.${kind === 'pg' ? 'dump' : 'db'}.enc`, size: enc.ct.byteLength, ...enc});
+  }
+  $('bkKey').value = ''; $('bkKey2').value = '';
+  audit('Sao lưu mã hóa', `${dest}: ${[$('bkPg').checked && 'pg_dump', $('bkSq').checked && 'SQLite'].filter(Boolean).join(' + ')}`);
+  msg('Đã tạo bản dự phòng mã hóa.'); renderBk(); renderAudit();
+});
+$('bk2Tbl').addEventListener('click', e => {
+  const b = e.target.closest('button[data-r2]'); if (!b || !can('restore')) return;
+  const it = BK2[+b.dataset.r2];
+  $('bk2Act').innerHTML = `<div class="apanel"><h3>${it.kind === 'pg' ? 'Phục hồi về máy chủ' : 'Mở xem offline'}: <code>${esc(it.name)}</code></h3>
+  <div class="grid"><div><label for="rKey">Khóa giải mã</label><input id="rKey" type="password" autocomplete="off"></div></div>
+  <div class="row"><button class="${it.kind === 'pg' ? 'red' : ''}" id="bDec" data-i="${b.dataset.r2}">${it.kind === 'pg' ? 'Giải mã và ghi đè DB máy chủ' : 'Giải mã và xem nội dung'}</button><span id="decMsg"></span></div></div>`;
+  $('rKey').focus();
+});
+$('bk2Act').addEventListener('click', async e => {
+  if (e.target.id !== 'bDec' || !can('restore')) return;
+  const it = BK2[+e.target.dataset.i]; const out = t => $('decMsg').innerHTML = t;
+  let sn; try { sn = await decryptSnap(it, $('rKey').value); } catch { audit('Giải mã thất bại', it.name); renderAudit(); return out('<span class="q2">Sai khóa: không giải mã được.</span>'); }
+  $('rKey').value = '';
+  if (it.kind === 'sq') { out(`Giải mã thành công: ${sn.sessions.length} lần thử, ${sn.files.length} file, ${sn.links.length} bản ghi lắp ghép. Bản này chỉ để xem, không ghi vào máy chủ.`); audit('Mở bản dự phòng', it.name); renderAudit(); return; }
+  applySnapshot(sn); audit('Phục hồi máy chủ', `Từ ${it.name}`); renderAudit();
+  out('Đã phục hồi DB máy chủ. Các máy trạm sẽ thấy dữ liệu mới ở lần tải tiếp theo.');
+});
+$('bCn').addEventListener('click', () => {
+  const ms = 2 + Math.round(Math.random() * 6);
+  $('cnMsg').innerHTML = `<b>Kết nối được</b> tới ${esc($('cnHost').value)}:${esc($('cnPort').value)}/${esc($('cnDb').value)} sau ${ms} ms${$('cnSsl').checked ? ', đường truyền đã mã hóa' : ''}. <span class="note">(mô phỏng)</span>`;
+});
+function renderCn() {
+  ['cnHost', 'cnPort', 'cnDb', 'cnUser', 'cnSsl'].forEach(id => $(id).disabled = !can('users'));
+  const rows = [['PC-THUNGHIEM-01', '192.168.1.21', 'kythuat1', 'Đang quét DC32'], ['PC-PHONGKT-02', '192.168.1.34', 'xem1', 'Đang xem So sánh'], ['PC-QUANTRI', '192.168.1.5', CUR.username, 'Máy này']];
+  $('cnTbl').innerHTML = `<table class="stack"><thead><tr><th>Máy trạm</th><th>Địa chỉ</th><th>Tài khoản</th><th>Hoạt động</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+}
+function applyEdition() {
+  document.documentElement.dataset.ed = EDITION;
+  $('edSel').value = EDITION;
+  document.querySelector('nav a[href="#ketnoi"]').hidden = EDITION !== '2';
+  $('dbLbl').textContent = ED[EDITION].db;
+  if (location.hash === '#ketnoi' && EDITION !== '2') location.hash = '#saoluu';
+  renderBk(); renderCn();
+}
+$('edSel').addEventListener('change', e => { EDITION = e.target.value; try { localStorage.setItem('etdms-edition', EDITION); } catch {} audit('Chuyển bản', ED[EDITION].name); applyEdition(); renderAudit(); toast(`Đang xem ${ED[EDITION].name}`); });
+ 
+renderUsers(); applyRole(); renderAll(); applyEdition(); route();
 (async () => {
   // Trạng thái mở đầu: DC33 đã lưu hết; DC32 đã lưu 3 file cũ, còn file mới chờ Update
   await runScan(sampleFolder(), 'DC33'); scanRows.forEach((r, i) => r.status === 'pending' && updateRow(i));
